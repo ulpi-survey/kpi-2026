@@ -31,7 +31,7 @@ button.alt{background:#fff;color:var(--acc)}
 table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
 th,td{border:1px solid #8b9a96;padding:6px 8px;vertical-align:middle}
 th{background:#e3efec;font-weight:600}
-td.g{width:12%;font-weight:600;background:#f5f8f7}
+td.g{font-weight:600;background:#f5f8f7;text-align:center}
 td.s{width:8%;text-align:center}
 td.sc{width:9%;padding:0}
 td.sc input{width:100%;border:0;text-align:center;padding:6px 2px;background:transparent;font:inherit}
@@ -46,9 +46,9 @@ td.av{width:8%;text-align:center}
 body{background:#fff;font-size:14px}.wrap{max-width:none;padding:0}
 .setup,h1,.lead,.imp,.bar,.note{display:none!important}
 .sheet{border:0;padding:0;overflow:visible}.sheet::before{display:none}
-table{min-width:0;font-size:13.5px;table-layout:fixed}td.sc input{min-width:0}.legend{font-size:12.5px}tr,.box,.sig{break-inside:avoid}
+table{min-width:0;width:calc(100% - 2px);font-size:13.5px;line-height:1.35;table-layout:fixed}th,td{padding:3px 6px}td.sc input{min-width:0;padding:2px}.sheet h2{margin:0 0 6px}.meta{margin-bottom:4px}.box{margin-top:6px}.sig{margin-top:16px}.legend{font-size:12.5px}tr,.box,.sig{break-inside:avoid}
 textarea{border:0;border-bottom:1px solid #aaa;border-radius:0;padding:2px 0}
-.box textarea{min-height:56px;resize:none}
+.box textarea{min-height:34px;resize:none}
 }
 </style>
 </head>
@@ -101,7 +101,7 @@ const MH=[["環境",["減少交通往返（選擇線上會議、或優先使用�
 const D={
 hq:{t:"員工績效考核表－總部",perf:true,g:[
 ["協作",["與同事合作順暢，主動分享資訊，並在自己的專長領域協助他人"]],
-["工作方式",["能在期限內完成交辦事項，遵守公司規定與流程","能正確理解需求，交付的成果不需要反覆修改","能排定優先順序，在期限內完成主要工作","做決定時會考慮成本與效益，避免不必要的浪費"]],
+["工作方式",["能在期限內完成交辦事項，遵守公司規定","能正確理解需求，交付的成果不需要反覆修改","能排定優先順序，在期限內完成主要工作","做決定時會考慮成本效益，避免不必要浪費"]],
 ["成長與改善",["今年提出並實際推動至少 1 項改善公司或工作效率的作法","今年學習或嘗試至少 1 項新工具或方法，並應用在工作上"]]],
 q:["你期望未來 1-3 年個人職涯發展的目標。","你認為需加強或學習的新技能。","你為下次考核設定的 2 個主要發展目標。"],m:MH},
 sales:{t:"員工績效考核表－銷售同仁",perf:true,g:[
@@ -128,6 +128,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let saved={};
 
+function brk(t){const a=[...t];if(a.length<=3)return t;const o=[];let i=0;if(a.length%2){o.push(a.slice(0,3).join(""));i=3}for(;i<a.length;i+=2)o.push(a.slice(i,i+2).join(""));return o.join("<br>")}
 function rowsFor(items,label,cls=""){
   const mg=false,n=items.length;
   return items.map((it,i)=>{
@@ -135,7 +136,7 @@ function rowsFor(items,label,cls=""){
     const cm=COMMON[$("dept").value],k=(cls=="su"&&cm&&it.startsWith(cm))?"su-common":(esc(it)||label+i),rs=mg?` rowspan="${n}"`:"";
     const inp=(w,l)=>`<td class="sc"${rs}><input type="number" min="0" max="5" step="0.5" inputmode="decimal" data-k="${k}" data-w="${w}" aria-label="${l}"></td>`;
     const sc=`<td class="s"${rs}>0-5</td>${inp("a","自評")}${inp("b","主管評")}<td class="av"${rs}></td>`;
-    return `<tr class="${cls}">${i==0?`<td class="g" rowspan="${n}">${label}</td>`:""}<td>${txt}</td>${(!mg||i==0)?sc:""}</tr>`;
+    return `<tr class="${cls}">${i==0?`<td class="g" rowspan="${n}">${brk(label)}</td>`:""}<td>${txt}</td>${(!mg||i==0)?sc:""}</tr>`;
   }).join("");
 }
 function sustItems(){
@@ -155,10 +156,11 @@ function render(){
   $("sheet").innerHTML=`${count()<LIM[$("dept").value][0]?`<div class="note">永續目標目前選了 ${count()} 項，請選 ${LIM[$("dept").value].join("–")} 項。</div>`:""}${t.perf&&gf<2?"<div class=\"note\">個人績效請至少填 2 項。</div>":""}<h2>${t.t}</h2>
   <div class="meta"><span>填表日期：${new Date().toLocaleDateString("zh-TW")}</span><span>年度：${esc($("year").value)}</span><span>被考核者：${esc($("name").value)||"＿＿＿＿"}　職稱：${esc($("role").value)||"＿＿＿＿"}</span></div>
   <div class="legend">${SC}。紙本面談可留白手寫。</div>
-  <table><colgroup><col style="width:12%"><col><col style="width:9%"><col style="width:9%"><col style="width:9%"><col style="width:9%"></colgroup><thead><tr><th>類別</th><th>評分標準</th><th>標準分</th><th>自評</th><th>主管評</th><th>平均</th></tr></thead><tbody>${body}</tbody>
+  <table><colgroup><col style="width:8%;width:calc(3.4em + 16px)"><col><col style="width:8%"><col style="width:8%"><col style="width:9%"><col style="width:8%"></colgroup><thead><tr><th>類別</th><th>評分標準</th><th>標準分</th><th>自評</th><th>主管評</th><th>平均</th></tr></thead><tbody>${body}</tbody>
   <tfoot><tr><td colspan="3" style="text-align:right"><b>總平均</b></td><td class="av" id="ta"></td><td class="av" id="tb"></td><td class="av" id="tt"></td></tr></tr></tfoot></table>
   ${boxes}${sum}<div class="sig"><span>考核者簽名：</span><span>被考核者簽名：</span></div>`;
   document.querySelectorAll("#sheet input[data-k],#sheet textarea").forEach(e=>{const v=saved[(e.dataset.k||e.dataset.t)+(e.dataset.w||"")];if(v!==undefined)e.value=v});
+  document.querySelectorAll("#sheet textarea").forEach(g=>{g.style.height="auto";g.style.height=g.scrollHeight+"px"});
   calc();
 }
 function avg(a){a=a.filter(x=>x!==""&&!isNaN(x)).map(Number);return a.length?a.reduce((s,x)=>s+x,0)/a.length:null}
@@ -194,7 +196,7 @@ $("menu").addEventListener("change",e=>{
   render();
 });
 $("ex").addEventListener("input",render);
-$("sheet").addEventListener("input",e=>{if(e.target.matches("input"))calc()});
+$("sheet").addEventListener("input",e=>{if(e.target.matches("input"))calc();else if(e.target.matches("textarea")){e.target.style.height="auto";e.target.style.height=e.target.scrollHeight+"px"}});
 $("print").addEventListener("click",()=>window.print());
 function syncG(){const n=$("goals").children.length;$("addG").disabled=n>=4;$("delG").disabled=n<=2}
 function addGoal(){const g=$("goals");if(g.children.length>=4)return;const i=document.createElement("input");i.type="text";i.className="gi";i.placeholder="目標 "+(g.children.length+1);i.style.marginTop="6px";g.appendChild(i);syncG()}
