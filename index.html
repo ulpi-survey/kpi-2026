@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>績效考核表產生器</title>
+<style>
+:root{--bg:#eef2f0;--ink:#1d2a29;--mute:#5d6b69;--line:#c5d0cc;--acc:#0f5c5a;--paper:#fff}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:20px 14px 60px}
+h1{font-size:22px;margin:8px 0 4px}
+.lead{color:var(--mute);margin:0 0 18px}
+.setup{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:16px;margin-bottom:18px}
+.setup h2{font-size:16px;margin:18px 0 6px}.setup h2:first-child{margin-top:0}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+label.f{flex:1 1 160px;display:flex;flex-direction:column;font-size:13px;color:var(--mute)}
+input[type=text],select,textarea{font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:7px 8px;background:#fff;width:100%}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.opt{display:flex;gap:8px;align-items:flex-start;padding:4px 0}
+.opt input{margin-top:5px}
+.hint{font-size:13px;color:var(--mute);margin:4px 0}
+button:disabled{opacity:.4;cursor:default}.view .setup,.view h1,.view .lead{display:none}.viewbar{margin:0 0 12px}.imp{background:#fff4d6;border-left:4px solid #d99a00;padding:10px 12px;margin:0 0 16px;font-size:15px}.imp div+div{margin-top:4px}.mg{font-weight:600;font-size:13px;color:var(--acc);margin:12px 0 2px}details{margin-top:8px;font-size:13px}summary{cursor:pointer;color:var(--acc)}.note{background:#e3efec;border-left:3px solid var(--acc);padding:8px 10px;font-size:13px;margin-top:10px}
+button{font:inherit;border:1px solid var(--acc);background:var(--acc);color:#fff;padding:8px 14px;border-radius:4px;cursor:pointer}
+button.alt{background:#fff;color:var(--acc)}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 0}
+.sheet{background:var(--paper);border:1px solid var(--line);padding:22px;overflow-x:auto}
+.sheet::before{content:"預覽";display:inline-block;background:var(--acc);color:#fff;font-size:12px;padding:2px 10px;border-radius:3px;margin-bottom:10px}.sheet h2{text-align:center;font-size:19px;margin:0 0 10px}
+.meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-size:14px}
+.legend{font-size:12px;color:var(--mute);margin-bottom:6px}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:560px}
+th,td{border:1px solid #8b9a96;padding:5px 7px;vertical-align:middle}
+th{background:#e3efec;font-weight:600}
+td.g{width:12%;font-weight:600;background:#f5f8f7}
+td.s{width:8%;text-align:center}
+td.sc{width:9%;padding:0}
+td.sc input{width:100%;border:0;text-align:center;padding:6px 2px;background:transparent;font:inherit}
+td.av{width:8%;text-align:center}
+.blank{color:#9aa7a4}
+.box{margin-top:10px}.box b{display:block;font-size:13px;margin-bottom:2px}
+.box textarea{min-height:64px;resize:vertical}
+.sig{display:flex;justify-content:space-between;margin-top:26px;font-size:14px}
+.sig span{width:46%;border-top:1px solid #444;padding-top:4px}
+@page{size:A4;margin:12mm}
+@media print{
+body{background:#fff;font-size:12px}.wrap{max-width:none;padding:0}
+.setup,h1,.lead,.bar,.note{display:none!important}
+.sheet{border:0;padding:0;overflow:visible}.sheet::before{display:none}
+table{min-width:0;font-size:11.5px}tr,.box,.sig{break-inside:avoid}
+textarea{border:0;border-bottom:1px solid #aaa;border-radius:0;padding:2px 0}
+.box textarea{min-height:56px;resize:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>績效考核表產生器</h1>
+<p class="lead">選部門、填目標，下面會排出一張專屬的考核表。內容只留在這個瀏覽器，不會上傳或儲存。</p>
+<div class="imp"><div><b>辦公同仁：</b>請填完後列印，與 Chris 約時間面談。</div><div><b>百貨同仁：</b>請填完後點選「傳給主管」，傳給 Lulu 約時間電訪討論。</div></div>
+
+<div class="setup">
+<h2>1. 基本資料</h2>
+<div class="row">
+<label class="f">部門<select id="dept"><option value="hq">總部（辦公室）</option><option value="sales">銷售（百貨）</option><option value="intern">實習生</option></select></label>
+<label class="f">姓名<input type="text" id="name"></label>
+<label class="f">職稱<input type="text" id="role"></label>
+<label class="f">年度<input type="text" id="year" value="2026"></label>
+</div>
+<div id="perfBox">
+<h2>2. 個人績效目標</h2>
+<p class="hint">寫今年在你的職位上要達成的事，盡量具體、可衡量。至少填 2 項，最多可新增到 4 項。</p>
+<div id="goals"></div><div class="bar" style="margin:8px 0 0"><button type="button" class="alt" id="addG">＋ 新增目標</button><button type="button" class="alt" id="delG">－ 移除最後一項</button></div>
+<details id="perfEx"><summary>參考範例（僅供發想，不是指定目標）</summary><ul class="hint">
+<li>廣告／行銷：廣告平均投報率、官網轉換率、社群觸及率</li><li>客服／維修：客服滿意度、退換貨處理時效、共完成了多少維修件</li>
+<li>電商營運／倉儲：出貨準確率、如期出貨率、庫存盤點差異率</li><li>設計／內容：如期交件率、產出數量、平均修改次數</li>
+<li>企劃／專案：專案如期完成、預算控制、專案維持或提升程度</li><li>行政／財務／人資：報表或結帳如期完成、帳務錯誤率、人事正向溝通情況</li>
+<li>採購／供應鏈：供應商準時到貨率、完成供應商評估、成本節省</li><li>通路／業務：通路業績達成、新據點或新客戶開發數、檔期活動轉換率提升</li>
+<li>商品／研發：新品如期上市、客訴或不良率降低</li><li>難以量化時：完成指定專案的階段成果、改善 1 項流程並縮短處理時間</li></ul></details>
+</div>
+<h2 id="susTitle">3. 永續目標</h2>
+<div id="exBox" style="margin-bottom:10px"><label class="f"><span id="exLbl"></span><input type="text" id="ex" placeholder="請寫下實例"></label></div><p class="hint" id="susHint"></p>
+<div id="menu"></div>
+
+<div class="note" id="salesNote" hidden>銷售同仁：填完後按「傳給主管（LINE）」，選擇百貨主管傳送即可。主管點開連結就能列印，電話面談時手寫分數。</div>
+<div class="bar"><button id="print">列印／存成 PDF</button><button id="share" hidden>傳給主管（LINE）</button><span id="msg" class="hint" role="status"></span></div>
+</div>
+
+<div class="bar viewbar" id="viewbar" hidden><button id="print2">預覽</button></div>
+<div class="sheet" id="sheet"></div>
+</div>
+
+<script>
+const SC="0–5 分：1 待加強　3 符合預期　5 傑出（可用 0.5）";
+const COMMON={hq:"今年能舉出至少 1 個，在工作中考慮到環境或社會影響的實例",sales:null,intern:"實習期間能舉出至少 1 個，在工作中考慮到環境或社會影響的實例"};
+const LIM={hq:[1,2],sales:[1,3],intern:[1,2]};
+const MH=[["環境",["減少交通往返（選擇線上會議、或優先使用大眾運輸）","減少一次性與紙本用品（自備餐具、電子文件、落實回收分類）","節能與低包裝（隨手關閉電源、採購或寄送使用二次利用包裝或可回收材料）"]],
+["員工",["在內部分享至少 1 次，與同事交流專業知識","主動關心同事的工作負荷，並且協助分擔"]],
+["社區",["協助社區發展或參與公益、志工、淨灘等活動"]],
+["客戶",["正確說明產品資訊，並蒐集顧客意見、提出改善建議","提出可延長產品壽命或減少浪費的作法"]],
+["治理",["保護客戶與同事個資，遵守資料安全規範","採購或選擇廠商時，優先考慮永續或在地供應商","工作上遇到不合規或有疑慮的狀況，主動向主管反映"]]];
+const D={
+hq:{t:"員工績效考核表－總部",perf:true,g:[
+["協作",["與同事合作順暢，主動分享資訊，並在自己的專長領域協助他人"]],
+["工作方式",["能在期限內完成交辦事項，遵守公司規定與流程","能正確理解需求，交付的成果不需要反覆修改","能排定優先順序，在期限內完成主要工作","做決定時會考慮成本與效益，避免不必要的浪費"]],
+["成長與改善",["今年提出並實際推動至少 1 項改善公司或工作效率的作法","今年學習或嘗試至少 1 項新工具或方法，並應用在工作上"]]],
+q:["你期望未來 1-3 年個人職涯發展的目標。","你認為需加強或學習的新技能。","你為下次考核設定的 2 個主要發展目標。"],m:MH},
+sales:{t:"員工績效考核表－銷售同仁",perf:true,g:[
+["主要工作職責",["目標業績達成","顧客關係建立與維護","市場調查概況研究","客戶開發","百貨關係維護管理","團體合作表現"]],
+["專業能力",["溝通能力與技巧","銷售技能","商品專業知識","時間管理","客戶服務","適應力","主動與積極度","解決問題能力"]],
+["總體表現",["工作執行力","工作態度","出勤表現","準確性"]]],
+q:["你期望自己未來 1-3 年個人職涯發展的目標。","你認為自己需加強或學習的新技能。"],
+m:[["環境",["減少交通往返（優先使用大眾運輸；能用線上或電話處理的事務，不親自往返）","減少一次性用品（自備餐具、水杯，並依百貨規定落實包材與廢棄物回收分類）","節能（在百貨規定範圍內，隨手關閉可控制的電器）"]],
+["員工",["與同事分享銷售經驗或顧客服務技巧至少 1 次","主動關心同事的工作負荷，並且協助分擔"]],
+["社區",["協助社區發展或參與公益、志工、淨灘等活動"]],
+["客戶",["正確說明產品資訊，不誇大，並蒐集顧客意見、提出改善建議","主動說明產品保養與維修，並介紹產品的永續特色，延長使用壽命"]],
+["治理",["保護顧客與同事個資，遵守資料安全規範","遇到不合規或有疑慮的狀況，主動向主管反映"]]]},
+intern:{t:"實習生績效考核表",perf:false,g:[
+["學習與專業投入",["積極主動學習新知，對工作領域保持好奇心","迅速理解並應用導師指導，改進後續任務","有效應用基礎知識，快速掌握新工具"]],
+["工作執行",["準確理解需求，按時完成工作","工作成果準確一致，錯誤率低","遇到困難先嘗試獨立解決，再尋求協助"]],
+["團隊合作",["溝通清晰有禮，積極參與團隊合作","遵守公司規定及工作時間"]]],
+q:["實習心得與主要收穫：最有價值的學習、成就或挑戰。","需加強或改善的技能（1-2 項）。","下一步職涯目標：結束實習後的初步規劃。"],
+m:[["環境",["減少交通往返（優先使用大眾運輸，或能線上處理的事務不親自往返）","減少一次性與紙本用品（自備餐具、電子文件、落實回收分類）","節能（遵守辦公室節能規範，離開時隨手關閉電源）"]],
+["員工",["主動向同事請益，並分享學習心得至少 1 次"]],
+["社區",["參與公司或外部的公益、志工、淨灘等活動"]],
+["治理",["保護客戶與同事個資，遵守資料安全規範","遇到不合規或有疑慮的狀況，主動向主管或導師反映"]]]}
+};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let saved={};
+
+function rowsFor(items,label,cls=""){
+  const mg=false,n=items.length;
+  return items.map((it,i)=>{
+    const txt=it?esc(it):'<span class="blank">（尚未填寫）</span>';
+    const cm=COMMON[$("dept").value],k=(cls=="su"&&cm&&it.startsWith(cm))?"su-common":(esc(it)||label+i),rs=mg?` rowspan="${n}"`:"";
+    const inp=(w,l)=>`<td class="sc"${rs}><input type="number" min="0" max="5" step="0.5" inputmode="decimal" data-k="${k}" data-w="${w}" aria-label="${l}"></td>`;
+    const sc=`<td class="s"${rs}>0-5</td>${inp("a","自評")}${inp("b","主管評")}<td class="av"${rs}></td>`;
+    return `<tr class="${cls}">${i==0?`<td class="g" rowspan="${n}">${label}</td>`:""}<td>${txt}</td>${(!mg||i==0)?sc:""}</tr>`;
+  }).join("");
+}
+function sustItems(){
+  const picked=[...document.querySelectorAll("#menu input:checked")].map(e=>e.value);
+  const c=COMMON[$("dept").value],ex=$("ex").value.trim();return [...(c?[c+"："+(ex||"＿＿＿＿＿＿＿＿")]:[]),...picked];
+}
+function render(){
+  document.querySelectorAll("#sheet input[data-k],#sheet textarea").forEach(e=>{saved[(e.dataset.k||e.dataset.t)+(e.dataset.w||"")]=e.value});
+  const t=D[$("dept").value];
+  let body=t.g.map(([n,its])=>rowsFor(its,n)).join("");
+  let gf=2;if(t.perf){const gs=[...document.querySelectorAll(".gi")].map(e=>e.value.trim());gf=gs.filter(Boolean).length;body+=rowsFor(gs,"個人績效")}
+  body+=rowsFor(sustItems(),"永續目標","su");
+  const boxes=t.q.map(q=>`<div class="box"><b>${esc(q)}</b><textarea data-t="${esc(q)}"></textarea></div>`).join("");
+  const sum=$("dept").value=="intern"
+    ?`<div class="box"><b>主管總評（可勾選）</b><div>□ 表現傑出，強烈建議再次合作　□ 表現良好，值得推薦　□ 表現尚可，符合基本要求　□ 表現不符預期，需加強特定領域</div><textarea data-t="主管簡述" placeholder="主管簡述"></textarea></div>`
+    :`<div class="box"><b>主管總評：年度表現是否達到、超出或低於預期？</b><textarea data-t="主管總評"></textarea></div>`;
+  $("sheet").innerHTML=`${count()<LIM[$("dept").value][0]?`<div class="note">永續目標目前選了 ${count()} 項，請選 ${LIM[$("dept").value].join("–")} 項。</div>`:""}${t.perf&&gf<2?"<div class=\"note\">個人績效請至少填 2 項。</div>":""}<h2>${t.t}</h2>
+  <div class="meta"><span>填表日期：${new Date().toLocaleDateString("zh-TW")}</span><span>年度：${esc($("year").value)}</span><span>被考核者：${esc($("name").value)||"＿＿＿＿"}　職稱：${esc($("role").value)||"＿＿＿＿"}</span></div>
+  <div class="legend">${SC}。紙本面談可留白手寫。</div>
+  <table><thead><tr><th>類別</th><th>評分標準</th><th>標準分</th><th>自評</th><th>主管評</th><th>平均</th></tr></thead><tbody>${body}</tbody>
+  <tfoot><tr><td colspan="3" style="text-align:right"><b>總平均</b></td><td class="av" id="ta"></td><td class="av" id="tb"></td><td class="av" id="tt"></td></tr></tr></tfoot></table>
+  ${boxes}${sum}<div class="sig"><span>考核者簽名：</span><span>被考核者簽名：</span></div>`;
+  document.querySelectorAll("#sheet input[data-k],#sheet textarea").forEach(e=>{const v=saved[(e.dataset.k||e.dataset.t)+(e.dataset.w||"")];if(v!==undefined)e.value=v});
+  calc();
+}
+function avg(a){a=a.filter(x=>x!==""&&!isNaN(x)).map(Number);return a.length?a.reduce((s,x)=>s+x,0)/a.length:null}
+const f=x=>x===null?"":(Math.round(x*10)/10).toString();
+function calc(){
+  const W={a:[],b:[],t:[]},S={a:[],b:[],t:[]};
+  document.querySelectorAll("#sheet tbody tr").forEach(tr=>{
+    if(!tr.querySelector("input"))return;
+    const [a,b]=[...tr.querySelectorAll("input")].map(i=>{if(i.value!==""){let v=Math.min(5,Math.max(0,Number(i.value)));if(v!=Number(i.value))i.value=v}return i.value});
+    const m=avg([a,b]);tr.querySelector(".av").textContent=f(m);
+    const T=W;
+    if(a!=="")T.a.push(a);if(b!=="")T.b.push(b);if(m!==null)T.t.push(m);
+  });
+  [["ta","tb","tt",W]].forEach(([x,y,z,T])=>{$(x).textContent=f(avg(T.a));$(y).textContent=f(avg(T.b));$(z).textContent=f(avg(T.t))});
+}
+const count=()=>document.querySelectorAll("#menu input:checked").length;
+function updCount(){const n=count(),[a,b]=LIM[$("dept").value];$("msg").textContent=`永續目標已選 ${n} 項（需 ${a}–${b} 項）`+(n<a?`，還差 ${a-n} 項`:"")}
+function buildMenu(){
+  $("menu").innerHTML=D[$("dept").value].m.map(([g,its])=>`<div class="mg">${g}</div>`+its.map(m=>`<label class="opt"><input type="checkbox" value="${esc(m)}"><span>${esc(m)}</span></label>`).join("")).join("");
+  updCount();
+}
+function onDept(){
+  buildMenu();saved={};
+  {const d=$("dept").value,[a,b]=LIM[d];$("susHint").textContent=`關於永續目標，今年你有特別努力下列哪幾項？請選 ${a}–${b} 項。`;$("exBox").hidden=!COMMON[d];$("exLbl").textContent=COMMON[d]||""}$("perfBox").hidden=!D[$("dept").value].perf;$("perfEx").hidden=$("dept").value!="hq";
+  $("salesNote").hidden=$("dept").value!="sales";$("share").hidden=$("dept").value!="sales";$("print").hidden=$("dept").value=="sales";
+  $("susTitle").textContent=D[$("dept").value].perf?"3. 永續目標":"2. 永續目標";
+  render();
+}
+$("dept").addEventListener("change",onDept);
+["name","role","year"].forEach(id=>$(id).addEventListener("input",render));
+$("menu").addEventListener("change",e=>{
+  if(count()>LIM[$("dept").value][1]){e.target.checked=false;$("msg").textContent=`最多 ${LIM[$("dept").value][1]} 項，請先取消其他項目。`}else updCount();
+  render();
+});
+$("ex").addEventListener("input",render);
+$("sheet").addEventListener("input",e=>{if(e.target.matches("input"))calc()});
+$("print").addEventListener("click",()=>window.print());
+function syncG(){const n=$("goals").children.length;$("addG").disabled=n>=4;$("delG").disabled=n<=2}
+function addGoal(){const g=$("goals");if(g.children.length>=4)return;const i=document.createElement("input");i.type="text";i.className="gi";i.placeholder="目標 "+(g.children.length+1);i.style.marginTop="6px";g.appendChild(i);syncG()}
+$("goals").addEventListener("input",render);
+$("addG").addEventListener("click",()=>{addGoal();render()});
+$("delG").addEventListener("click",()=>{const g=$("goals");if(g.children.length>2){g.lastChild.remove();syncG();render()}});
+const b64=t=>btoa(unescape(encodeURIComponent(t))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const unb64=t=>decodeURIComponent(escape(atob(t.replace(/-/g,"+").replace(/_/g,"/"))));
+function shareLink(){
+  const st={d:$("dept").value,n:$("name").value,r:$("role").value,y:$("year").value,e:$("ex").value,g:[...document.querySelectorAll(".gi")].map(e=>e.value),p:[...document.querySelectorAll("#menu input")].map((e,i)=>e.checked?i:-1).filter(i=>i>=0)};
+  const text=`${st.n||"同仁"}的${st.y}年績效考核表，請點連結開啟後列印：\n`+location.href.split("#")[0]+"#d="+b64(JSON.stringify(st));
+  if(navigator.share)navigator.share({text}).catch(()=>{});
+  else if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>$("msg").textContent="已複製連結，請貼到 LINE 傳給主管。").catch(()=>prompt("請複製：",text));
+  else prompt("請複製：",text);
+}
+$("share").addEventListener("click",shareLink);
+$("print2").addEventListener("click",()=>window.print());
+addGoal();addGoal();
+onDept();
+const hm=location.hash.match(/^#d=(.+)$/);
+if(hm){try{
+  const st=JSON.parse(unb64(hm[1]));
+  $("dept").value=st.d;onDept();
+  $("name").value=st.n||"";$("role").value=st.r||"";$("year").value=st.y||"";$("ex").value=st.e||"";
+  while($("goals").children.length<st.g.length)addGoal();
+  document.querySelectorAll(".gi").forEach((e,i)=>e.value=st.g[i]||"");
+  const cb=document.querySelectorAll("#menu input");st.p.forEach(i=>{if(cb[i])cb[i].checked=true});
+  document.body.classList.add("view");$("viewbar").hidden=false;render();
+}catch(e){}}
+</script>
+</body>
+</html>
