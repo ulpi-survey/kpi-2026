@@ -124,7 +124,7 @@ textarea::placeholder,input::placeholder{color:transparent!important}
 <div class="row">
 <label class="f">部門<select id="dept"><option value="hq">總部（辦公室）</option><option value="sales">銷售（百貨）</option><option value="intern">實習生</option></select></label>
 <label class="f" id="lblName">姓名<input type="text" id="name"><span class="ferr" id="errName" hidden></span></label>
-<label class="f" id="lblRole">職稱（選填）<input type="text" id="role"></label>
+<label class="f" id="lblRole">職稱<input type="text" id="role"></label>
 <label class="f" id="lblYear">年度<input type="text" id="year" value="2026"><span class="ferr" id="errYear" hidden></span></label>
 </div>
 <div id="perfBox">
@@ -139,7 +139,7 @@ textarea::placeholder,input::placeholder{color:transparent!important}
 <li>商品／研發：新品如期上市、客訴或不良率降低</li><li>難以量化時：完成指定專案的階段成果、改善 1 項流程並縮短處理時間</li></ul></details>
 </div>
 <h2 id="susTitle">3. 永續目標</h2>
-<div id="exBox" style="margin-bottom:10px"><label class="f"><span id="exLbl"></span><input type="text" id="ex" placeholder="請寫下實例（選填）"></label></div><p class="hint" id="susHint"></p><div class="ferr" id="errSus" hidden></div>
+<div id="exBox" style="margin-bottom:10px"><label class="f"><span id="exLbl"></span><input type="text" id="ex" placeholder="請寫下實例"></label></div><p class="hint" id="susHint"></p><div class="ferr" id="errSus" hidden></div>
 <div id="menu"></div>
 
 <div class="note" id="submitNote"></div>
@@ -294,6 +294,7 @@ function getValidation(){
     if(tr.querySelector(".blank"))return;
     const ia=tr.querySelector('input[data-w="a"]');
     if(!ia)return;
+    if(ia.dataset.k==="su-common"&&!$("ex").value.trim())return;
     const v=ia.value.trim();
     if(v===""||isNaN(Number(v)))missScores.push(ia);
   });
@@ -393,7 +394,7 @@ $("menu").addEventListener("change",e=>{
 $("ex").addEventListener("input",render);
 $("sheet").addEventListener("input",e=>{
   if(e.target.matches("input")){calc();if(triedSubmit&&!document.body.classList.contains("view"))updateValidationUI(false)}
-  else if(e.target.matches("textarea")){e.target.style.height="auto";e.target.style.height=e.target.scrollHeight+"px"}
+  else if(e.target.matches("textarea")){e.target.style.height="auto";e.target.style.height=e.scrollHeight+"px"}
 });
 function syncG(){const n=$("goals").children.length;$("addG").disabled=n>=4;$("delG").disabled=n<=2}
 function addGoal(){const g=$("goals");if(g.children.length>=4)return;const i=document.createElement("input");i.type="text";i.className="gi";i.placeholder="目標 "+(g.children.length+1);i.style.marginTop="6px";g.appendChild(i);syncG()}
