@@ -47,7 +47,8 @@ td.av{width:8%;text-align:center}
 .hw{border:1px dashed #b3bfbc;border-radius:4px;min-height:68px;background:#fafcfb;padding:8px 10px;margin-top:4px}
 .hw::before{content:attr(data-hint);color:#8a9996;font-size:13px}
 .sig{display:flex;justify-content:space-between;margin-top:26px;font-size:15px}
-.sig span{width:46%;border-bottom:1px solid #444;padding-bottom:3px}
+.sig > span{width:47%;border-bottom:1px solid #444;padding-bottom:3px}
+.sig-hint{font-size:12px}
 @page{size:A4;margin:10mm}
 @media screen and (max-width:700px){
 .wrap{padding:10px 0 50px}
@@ -59,6 +60,8 @@ h1,.lead,.bar{padding-left:12px;padding-right:12px}
 .sheet::before{margin-left:6px}
 .sheet .note{margin-left:6px;margin-right:6px}
 .sheet h2,.sheet .meta,.sheet .legend,.sheet .box,.sheet .sig{padding-left:6px;padding-right:6px}
+.sig{font-size:14px}
+.sig-hint{font-size:11px}
 table{min-width:0;width:100%;font-size:13px;table-layout:fixed}
 colgroup col:nth-child(1){width:48px!important}
 colgroup col:nth-child(2){width:auto!important}
@@ -79,7 +82,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 body{background:#fff;font-size:15px}.wrap{max-width:none;padding:0}
 .setup,h1,.lead,.imp,.bar,.note{display:none!important}
 .sheet{border:0;padding:0;overflow:visible}.tw{overflow:visible}.sheet::before{display:none}.sheet[hidden]{display:block!important}
-table{min-width:0;width:calc(100% - 2px);font-size:15px;line-height:1.5;table-layout:fixed}th,td{padding:4px 8px}td.sc.ro,td.sc input.mgr{background:#fff}td.sc input{min-width:0;padding:2px;background:transparent}.sheet h2{margin:0 0 8px}.meta{margin-bottom:6px}.box{margin-top:8px}.sig{margin-top:16px;break-before:avoid}.legend{font-size:13.5px}tr,.box,.sig{break-inside:avoid}
+table{min-width:0;width:calc(100% - 2px);font-size:15px;line-height:1.5;table-layout:fixed}th,td{padding:4px 8px}td.sc.ro,td.sc input.mgr{background:#fff}td.sc input{min-width:0;padding:2px;background:transparent}.sheet h2{margin:0 0 8px}.meta{margin-bottom:6px}.box{margin-top:8px}.sig{margin-top:16px;break-before:avoid}.sig-hint{display:none!important}.legend{font-size:13.5px}tr,.box,.sig{break-inside:avoid}
 textarea{border:0;border-bottom:1px solid #aaa;border-radius:0;padding:2px 0;background:transparent}
 .box textarea{min-height:42px;resize:none}
 .hw{border:1px solid #8b9a96;border-radius:0;background:#fff;min-height:70px;padding:4px}
@@ -204,12 +207,16 @@ function render(){
   const legNote=isMgrEdit
     ?"主管可直接在「主管評」與下方「主管總評」填寫，完成後列印或存成 PDF。"
     :(d==="sales"&&!isView?"主管評分與總評將由主管收到連結後填寫。":"主管評分與總評於面談時手寫。");
+  const sigName=esc($("name").value.trim());
+  const empSig=d==="sales"
+    ?(sigName?`被考核者簽名：${sigName}`:`被考核者簽名：<span class="blank sig-hint">（帶入姓名）</span>`)
+    :"被考核者簽名：";
   $("sheet").innerHTML=`${count()<LIM[d][0]?`<div class="note">永續目標目前選了 ${count()} 項，請選 ${LIM[d].join("–")} 項。</div>`:""}${t.perf&&gf<2?"<div class=\"note\">個人績效請至少填 2 項。</div>":""}<h2>${t.t}</h2>
   <div class="meta"><span>填表日期：${new Date().toLocaleDateString("zh-TW")}</span><span>年度：${esc($("year").value)}</span><span>被考核者：${esc($("name").value)||"＿＿＿＿"} 職稱：${esc($("role").value)||"＿＿＿＿"}</span></div>
   <div class="legend">${SC}。${legNote}</div>
   <div class="tw"><table><colgroup><col style="width:8%;width:calc(3.4em + 16px)"><col><col style="width:8%"><col style="width:8%"><col style="width:9%"><col style="width:8%"></colgroup><thead><tr><th>類別</th><th>評分標準</th><th>標準分</th><th>自評</th><th>主管評</th><th>平均</th></tr></thead><tbody>${body}</tbody>
   <tfoot><tr><td colspan="3" style="text-align:right"><b>總平均</b></td><td class="av" id="ta"></td><td class="av" id="tb"></td><td class="av" id="tt"></td></tr></tfoot></table></div>
-  ${boxes}${sum}<div class="sig"><span>考核者簽名：</span><span>被考核者簽名：</span></div>`;
+  ${boxes}${sum}<div class="sig"><span>考核者簽名：</span><span>${empSig}</span></div>`;
   document.querySelectorAll("#sheet input[data-k],#sheet textarea[data-t]").forEach(e=>{const v=saved[(e.dataset.k||e.dataset.t)+(e.dataset.w||"")];if(v!==undefined)e.value=v});
   document.querySelectorAll("#sheet textarea").forEach(g=>{g.style.height="auto";g.style.height=g.scrollHeight+"px"});
   calc();
