@@ -44,6 +44,9 @@ td.av{width:8%;text-align:center}
 .blank{color:#9aa7a4}
 .box{margin-top:10px}.box b{display:block;font-size:15px;margin-bottom:2px}
 .box textarea{min-height:64px;resize:vertical}
+.chk{display:flex;flex-wrap:wrap;gap:6px 14px;margin:4px 0 6px;font-size:14px}
+.chk label{display:inline-flex;align-items:center;gap:4px;cursor:pointer}
+.chk input{margin:0}
 .hw{border:1px dashed #b3bfbc;border-radius:4px;min-height:68px;background:#fafcfb;padding:8px 10px;margin-top:4px}
 .hw::before{content:attr(data-hint);color:#8a9996;font-size:13px}
 .sig{display:flex;justify-content:space-between;margin-top:26px;font-size:15px}
@@ -97,7 +100,7 @@ textarea::placeholder,input::placeholder{color:transparent!important}
 <div class="wrap">
 <h1>績效考核表產生器</h1>
 <p class="lead">選部門、填目標，下面會排出一張專屬的考核表。內容只留在這個瀏覽器，不會上傳或儲存。</p>
-<div class="imp"><div><b>辦公同仁：</b>請填完後列印，與 Chris 約時間面談。</div><div><b>百貨同仁：</b>請填完後點選「傳給主管」，傳給 Lulu 約時間電訪討論。</div></div>
+<div class="imp"><div><b>辦公室同仁：</b>請填完後點選「傳給主管」，傳給 Chris 約時間面談。</div><div><b>百貨同仁：</b>請填完後點選「傳給主管」，傳給 LULU 約時間電訪討論。</div></div>
 
 <div class="setup">
 <h2>1. 基本資料</h2>
@@ -122,13 +125,13 @@ textarea::placeholder,input::placeholder{color:transparent!important}
 <div id="exBox" style="margin-bottom:10px"><label class="f"><span id="exLbl"></span><input type="text" id="ex" placeholder="請寫下實例"></label></div><p class="hint" id="susHint"></p>
 <div id="menu"></div>
 
-<div class="note" id="salesNote" hidden>銷售同仁：填完上方資料後，按「預覽表格並填寫自評」，在表格裡填好自評分數，最後按「確認無誤，傳給主管（LINE）」。主管點開連結後即可在電腦上填寫主管評分與總評，或直接列印。</div>
+<div class="note" id="submitNote"></div>
 <div class="bar"><button id="preview">預覽表格並填寫自評</button><span id="msg" class="hint" role="status"></span></div>
 </div>
 
 <div class="bar viewbar" id="viewbar" hidden><button id="print2">列印或存成 PDF</button><span class="hint" id="viewHint"></span></div>
 <div class="sheet" id="sheet"></div>
-<div class="bar" id="actbar" style="margin-top:14px"><button id="print">確認無誤，列印或存成 PDF</button><button id="share" hidden>確認無誤，傳給主管（LINE）</button><button id="copy" class="alt" hidden>直接複製連結</button><span id="msg2" class="hint" role="status"></span></div>
+<div class="bar" id="actbar" style="margin-top:14px"><button id="share">確認無誤，傳給主管（LINE）</button><button id="copy" class="alt">直接複製連結</button><span id="msg2" class="hint" role="status"></span></div>
 </div>
 
 <script>
@@ -174,12 +177,11 @@ function brk(t){const a=[...t];if(a.length<=3)return t;const o=[];let i=0;if(a.l
 function rowsFor(items,label,cls=""){
   const n=items.length;
   const isView=document.body.classList.contains("view");
-  const isMgrEdit=isView&&$("dept").value==="sales";
   return items.map((it,i)=>{
     const txt=it?esc(it).replace("＿＿＿＿＿＿＿＿","<span class=\"nw\">＿＿＿＿＿＿＿＿</span>"):'<span class="blank">（尚未填寫）</span>';
     const cm=COMMON[$("dept").value],k=(cls=="su"&&cm&&it.startsWith(cm))?"su-common":(esc(it)||label+i);
     const cellA=`<td class="sc"><input type="number" min="0" max="5" step="0.5" inputmode="decimal" data-k="${k}" data-w="a" aria-label="自評"${isView?" readonly":""}></td>`;
-    const cellB=isMgrEdit
+    const cellB=isView
       ?`<td class="sc"><input type="number" min="0" max="5" step="0.5" inputmode="decimal" class="mgr" data-k="${k}" data-w="b" aria-label="主管評"></td>`
       :`<td class="sc ro" aria-label="主管評（留白）"></td>`;
     const sc=`<td class="s">0-5</td>${cellA}${cellB}<td class="av"></td>`;
@@ -194,19 +196,21 @@ function render(){
   document.querySelectorAll("#sheet input[data-k],#sheet textarea[data-t]").forEach(e=>{saved[(e.dataset.k||e.dataset.t)+(e.dataset.w||"")]=e.value});
   const d=$("dept").value,t=D[d];
   const isView=document.body.classList.contains("view");
-  const isMgrEdit=isView&&d==="sales";
   let body=t.g.map(([n,its])=>rowsFor(its,n)).join("");
   let gf=2;if(t.perf){const gs=[...document.querySelectorAll(".gi")].map(e=>e.value.trim());gf=gs.filter(Boolean).length;body+=rowsFor(gs,"個人績效")}
   body+=rowsFor(sustItems(),"永續目標","su");
   const boxes=t.q.map(q=>`<div class="box"><b>${esc(q)}</b><textarea data-t="${esc(q)}"${isView?" readonly":""}></textarea></div>`).join("");
+  const internOpts=["表現傑出，強烈建議再次合作","表現良好，值得推薦","表現尚可，符合基本要求","表現不符預期，需加強特定領域"];
   const sum=d=="intern"
-    ?`<div class="box"><b>主管總評（可勾選）</b><div>□ 表現傑出，強烈建議再次合作 □ 表現良好，值得推薦 □ 表現尚可，符合基本要求 □ 表現不符預期，需加強特定領域</div><div class="hw" data-hint="主管簡述（面談時由主管手寫）"></div></div>`
-    :(isMgrEdit
+    ?(isView
+      ?`<div class="box"><b>主管總評（可勾選）</b><div class="chk">${internOpts.map((o,i)=>`<label><input type="radio" name="ir" value="${i}">${o}</label>`).join("")}</div><textarea data-t="主管簡述" placeholder="請在此輸入主管簡述…"></textarea></div>`
+      :`<div class="box"><b>主管總評（可勾選）</b><div>${internOpts.map(o=>`□ ${o}`).join(" ")}</div><div class="hw" data-hint="主管簡述（送出後由主管填寫）"></div></div>`)
+    :(isView
       ?`<div class="box"><b>主管總評：年度表現是否達到、超出或低於預期？</b><textarea data-t="主管總評" placeholder="請在此輸入主管總評…"></textarea></div>`
-      :`<div class="box"><b>主管總評：年度表現是否達到、超出或低於預期？</b><div class="hw" data-hint="${d==="sales"&&!isView?"主管填寫區（送出後由主管填寫）":"主管填寫區（面談時由主管手寫）"}"></div></div>`);
-  const legNote=isMgrEdit
+      :`<div class="box"><b>主管總評：年度表現是否達到、超出或低於預期？</b><div class="hw" data-hint="主管填寫區（送出後由主管填寫）"></div></div>`);
+  const legNote=isView
     ?"主管可直接在「主管評」與下方「主管總評」填寫，完成後列印或存成 PDF。"
-    :(d==="sales"&&!isView?"主管評分與總評將由主管收到連結後填寫。":"主管評分與總評於面談時手寫。");
+    :"主管評分與總評將由主管收到連結後填寫。";
   const sigName=esc($("name").value.trim());
   const empSig=d==="sales"
     ?(sigName?`被考核者簽名：${sigName}`:`被考核者簽名：<span class="blank sig-hint">（帶入姓名）</span>`)
@@ -256,7 +260,12 @@ function onDept(skipRender){
   $("susHint").textContent=`關於永續目標，今年你有特別努力下列哪幾項？請選 ${a}–${b} 項。`;
   $("exBox").hidden=!COMMON[d];$("exLbl").textContent=COMMON[d]||"";
   $("perfBox").hidden=!D[d].perf;$("perfEx").hidden=d!="hq";
-  $("salesNote").hidden=d!="sales";$("share").hidden=d!="sales";$("copy").hidden=d!="sales";$("print").hidden=d=="sales";
+  const noteMap={
+    hq:"辦公室同仁：填完上方資料後，按「預覽表格並填寫自評」，在表格裡填好自評分數與下方問答，最後按「確認無誤，傳給主管（LINE）」傳給 Chris。主管點開連結後即可在電腦上填寫評分與總評，並於面談時列印使用。",
+    sales:"百貨同仁：填完上方資料後，按「預覽表格並填寫自評」，在表格裡填好自評分數與下方問答，最後按「確認無誤，傳給主管（LINE）」傳給 LULU。主管點開連結後即可在電腦上填寫評分與總評，並直接列印。",
+    intern:"實習生：填完上方資料後，按「預覽表格並填寫自評」，在表格裡填好自評分數與下方問答，最後按「確認無誤，傳給主管（LINE）」傳給主管。主管點開連結後即可在電腦上填寫評分與總評，或直接列印。"
+  };
+  $("submitNote").textContent=noteMap[d];
   $("susTitle").textContent=D[d].perf?"3. 永續目標":"2. 永續目標";
   if(skipRender!==true)render();
 }
@@ -268,7 +277,6 @@ $("menu").addEventListener("change",e=>{
 });
 $("ex").addEventListener("input",render);
 $("sheet").addEventListener("input",e=>{if(e.target.matches("input"))calc();else if(e.target.matches("textarea")){e.target.style.height="auto";e.target.style.height=e.target.scrollHeight+"px"}});
-$("print").addEventListener("click",()=>window.print());
 function syncG(){const n=$("goals").children.length;$("addG").disabled=n>=4;$("delG").disabled=n<=2}
 function addGoal(){const g=$("goals");if(g.children.length>=4)return;const i=document.createElement("input");i.type="text";i.className="gi";i.placeholder="目標 "+(g.children.length+1);i.style.marginTop="6px";g.appendChild(i);syncG()}
 $("goals").addEventListener("input",render);
@@ -279,7 +287,7 @@ const unb64=t=>decodeURIComponent(escape(atob(t.replace(/-/g,"+").replace(/_/g,"
 function buildShareText(){
   const st={d:$("dept").value,n:$("name").value,r:$("role").value,y:$("year").value,e:$("ex").value,g:[...document.querySelectorAll(".gi")].map(e=>e.value),p:[...document.querySelectorAll("#menu input")].map((e,i)=>e.checked?i:-1).filter(i=>i>=0),s:[...document.querySelectorAll('#sheet input[data-w="a"]')].map(e=>e.value),t:[...document.querySelectorAll("#sheet textarea")].map(e=>e.value)};
   if(!st.n.trim()){$("msg2").textContent="請先在上方填寫姓名。";return null}
-  return `${st.n}的${st.y}年績效考核表，請點連結開啟後列印：\n`+location.href.split("#")[0]+"#d="+b64(JSON.stringify(st));
+  return `${st.n}的${st.y}年績效考核表，請點連結開啟後填寫主管評分並存檔／列印：\n`+location.href.split("#")[0]+"#d="+b64(JSON.stringify(st));
 }
 function copyLink(){
   const text=buildShareText();if(!text)return;
@@ -311,9 +319,7 @@ if(hm){try{
   const cb=document.querySelectorAll("#menu input");(st.p||[]).forEach(i=>{if(cb[i])cb[i].checked=true});
   document.body.classList.add("view");
   $("viewbar").hidden=false;$("sheet").hidden=false;
-  $("viewHint").textContent=st.d==="sales"
-    ?"檢視與評分模式：可直接填寫「主管評」與「主管總評」（系統會自動計算平均），完成後點選列印或存成 PDF"
-    :"檢視模式：可直接列印或存成 PDF，面談時再手寫主管評分";
+  $("viewHint").textContent="檢視與評分模式：可直接填寫「主管評」與「主管總評」（系統會自動計算平均），完成後點選列印或存成 PDF";
   render();
   document.querySelectorAll('#sheet input[data-w="a"]').forEach((e,i)=>{e.value=(st.s||[])[i]??""});
   document.querySelectorAll("#sheet textarea").forEach((e,i)=>{e.value=(st.t||[])[i]||"";e.style.height="auto";e.style.height=e.scrollHeight+"px"});
