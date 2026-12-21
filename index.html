@@ -24,7 +24,8 @@ button:disabled{opacity:.4;cursor:default}.view .setup,.view h1,.view .lead{disp
 button{font:inherit;border:1px solid var(--acc);background:var(--acc);color:#fff;padding:8px 14px;border-radius:4px;cursor:pointer}
 button.alt{background:#fff;color:var(--acc)}
 .bar{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 0}
-.sheet{background:var(--paper);border:1px solid var(--line);padding:22px;overflow-x:auto}
+.sheet{background:var(--paper);border:1px solid var(--line);padding:22px}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .sheet::before{content:"預覽";display:inline-block;background:var(--acc);color:#fff;font-size:12px;padding:2px 10px;border-radius:3px;margin-bottom:10px}.sheet h2{text-align:center;font-size:19px;margin:0 0 10px}
 .meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-size:15px}
 .legend{font-size:13px;color:var(--mute);margin-bottom:6px}
@@ -43,18 +44,15 @@ td.av{width:8%;text-align:center}
 .sig span{width:46%;border-bottom:1px solid #444;padding-bottom:3px}
 @page{size:A4;margin:10mm}
 @media screen and (max-width:700px){
-.wrap{padding:12px 10px 50px}.sheet{padding:12px;overflow:visible}
-table{min-width:0}colgroup,thead,tfoot,td.s,td.av,td.sc:nth-last-child(2){display:none}
-table,tbody,tr,td{display:block;width:100%}
-tr{border:1px solid var(--line);margin:0 0 10px;padding:8px 10px}
-td{border:0;padding:2px 0}td.g{background:none;text-align:left;color:var(--acc);font-size:14px}td.g br{display:none}
-td.sc{display:flex;align-items:center;gap:8px;margin-top:4px}td.sc::before{content:"自評分數（0–5）："}
-td.sc input{width:90px;border:1px solid #8b9a96;padding:8px;font-size:16px}
+.wrap{padding:12px 10px 50px}.sheet{padding:12px}
+table{font-size:14px;min-width:600px}
+th,td{padding:5px 6px}
+td.sc input{font-size:16px;padding:6px 2px}
 }
 @media print{
 body{background:#fff;font-size:15px}.wrap{max-width:none;padding:0}
 .setup,h1,.lead,.imp,.bar,.note{display:none!important}
-.sheet{border:0;padding:0;overflow:visible}.sheet::before{display:none}.sheet[hidden]{display:block!important}
+.sheet{border:0;padding:0;overflow:visible}.tw{overflow:visible}.sheet::before{display:none}.sheet[hidden]{display:block!important}
 table{min-width:0;width:calc(100% - 2px);font-size:15px;line-height:1.5;table-layout:fixed}th,td{padding:4px 8px}td.sc input{min-width:0;padding:2px}.sheet h2{margin:0 0 8px}.meta{margin-bottom:6px}.box{margin-top:8px}.sig{margin-top:16px;break-before:avoid}.legend{font-size:13.5px}tr,.box,.sig{break-inside:avoid}
 textarea{border:0;border-bottom:1px solid #aaa;border-radius:0;padding:2px 0}
 .box textarea{min-height:42px;resize:none}
@@ -96,11 +94,11 @@ textarea{border:0;border-bottom:1px solid #aaa;border-radius:0;padding:2px 0}
 
 <div class="bar viewbar" id="viewbar" hidden><button id="print2">預覽</button></div>
 <div class="sheet" id="sheet"></div>
-<div class="bar" id="actbar" style="margin-top:14px"><button id="print">確認無誤，列印或存成 PDF</button><button id="share" hidden>確認無誤，傳給主管（LINE）</button><span id="msg2" class="hint" role="status"></span></div>
+<div class="bar" id="actbar" style="margin-top:14px"><button id="print">確認無誤，列印或存成 PDF</button><button id="share" hidden>確認無誤，傳給主管（LINE）</button><button id="copy" class="alt" hidden>直接複製連結</button><span id="msg2" class="hint" role="status"></span></div>
 </div>
 
 <script>
-const SC="0–5 分：1 待加強　3 符合預期　5 傑出（可用 0.5）";
+const SC="0–5 分：1 待加強 3 符合預期 5 傑出（可用 0.5）";
 const COMMON={hq:"今年能舉出至少 1 個，在工作中考慮到環境或社會影響的實例",sales:null,intern:"實習期間能舉出至少 1 個，在工作中考慮到環境或社會影響的實例"};
 const LIM={hq:[1,2],sales:[1,3],intern:[1,2]};
 const MH=[["環境",["減少交通往返（選擇線上會議、或優先使用大眾運輸）","減少一次性與紙本用品（自備餐具、電子文件、落實回收分類）","節能與低包裝（隨手關閉電源、採購或寄送使用二次利用包裝或可回收材料）"]],
@@ -161,13 +159,13 @@ function render(){
   body+=rowsFor(sustItems(),"永續目標","su");
   const boxes=t.q.map(q=>`<div class="box"><b>${esc(q)}</b><textarea data-t="${esc(q)}"></textarea></div>`).join("");
   const sum=$("dept").value=="intern"
-    ?`<div class="box"><b>主管總評（可勾選）</b><div>□ 表現傑出，強烈建議再次合作　□ 表現良好，值得推薦　□ 表現尚可，符合基本要求　□ 表現不符預期，需加強特定領域</div><textarea data-t="主管簡述" placeholder="主管簡述"></textarea></div>`
+    ?`<div class="box"><b>主管總評（可勾選）</b><div>□ 表現傑出，強烈建議再次合作 □ 表現良好，值得推薦 □ 表現尚可，符合基本要求 □ 表現不符預期，需加強特定領域</div><textarea data-t="主管簡述" placeholder="主管簡述"></textarea></div>`
     :`<div class="box"><b>主管總評：年度表現是否達到、超出或低於預期？</b><textarea data-t="主管總評"></textarea></div>`;
   $("sheet").innerHTML=`${count()<LIM[$("dept").value][0]?`<div class="note">永續目標目前選了 ${count()} 項，請選 ${LIM[$("dept").value].join("–")} 項。</div>`:""}${t.perf&&gf<2?"<div class=\"note\">個人績效請至少填 2 項。</div>":""}<h2>${t.t}</h2>
-  <div class="meta"><span>填表日期：${new Date().toLocaleDateString("zh-TW")}</span><span>年度：${esc($("year").value)}</span><span>被考核者：${esc($("name").value)||"＿＿＿＿"}　職稱：${esc($("role").value)||"＿＿＿＿"}</span></div>
+  <div class="meta"><span>填表日期：${new Date().toLocaleDateString("zh-TW")}</span><span>年度：${esc($("year").value)}</span><span>被考核者：${esc($("name").value)||"＿＿＿＿"} 職稱：${esc($("role").value)||"＿＿＿＿"}</span></div>
   <div class="legend">${SC}。紙本面談可留白手寫。</div>
-  <table><colgroup><col style="width:8%;width:calc(3.4em + 16px)"><col><col style="width:8%"><col style="width:8%"><col style="width:9%"><col style="width:8%"></colgroup><thead><tr><th>類別</th><th>評分標準</th><th>標準分</th><th>自評</th><th>主管評</th><th>平均</th></tr></thead><tbody>${body}</tbody>
-  <tfoot><tr><td colspan="3" style="text-align:right"><b>總平均</b></td><td class="av" id="ta"></td><td class="av" id="tb"></td><td class="av" id="tt"></td></tr></tr></tfoot></table>
+  <div class="tw"><table><colgroup><col style="width:8%;width:calc(3.4em + 16px)"><col><col style="width:8%"><col style="width:8%"><col style="width:9%"><col style="width:8%"></colgroup><thead><tr><th>類別</th><th>評分標準</th><th>標準分</th><th>自評</th><th>主管評</th><th>平均</th></tr></thead><tbody>${body}</tbody>
+  <tfoot><tr><td colspan="3" style="text-align:right"><b>總平均</b></td><td class="av" id="ta"></td><td class="av" id="tb"></td><td class="av" id="tt"></td></tr></tfoot></table></div>
   ${boxes}${sum}<div class="sig"><span>考核者簽名：</span><span>被考核者簽名：</span></div>`;
   document.querySelectorAll("#sheet input[data-k],#sheet textarea").forEach(e=>{const v=saved[(e.dataset.k||e.dataset.t)+(e.dataset.w||"")];if(v!==undefined)e.value=v});
   document.querySelectorAll("#sheet textarea").forEach(g=>{g.style.height="auto";g.style.height=g.scrollHeight+"px"});
@@ -176,13 +174,12 @@ function render(){
 function avg(a){a=a.filter(x=>x!==""&&!isNaN(x)).map(Number);return a.length?a.reduce((s,x)=>s+x,0)/a.length:null}
 const f=x=>x===null?"":(Math.round(x*10)/10).toString();
 function calc(){
-  const W={a:[],b:[],t:[]},S={a:[],b:[],t:[]};
+  const W={a:[],b:[],t:[]};
   document.querySelectorAll("#sheet tbody tr").forEach(tr=>{
     if(!tr.querySelector("input"))return;
     const [a,b]=[...tr.querySelectorAll("input")].map(i=>{if(i.value!==""){let v=Math.min(5,Math.max(0,Number(i.value)));if(v!=Number(i.value))i.value=v}return i.value});
     const m=avg([a,b]);tr.querySelector(".av").textContent=f(m);
-    const T=W;
-    if(a!=="")T.a.push(a);if(b!=="")T.b.push(b);if(m!==null)T.t.push(m);
+    if(a!=="")W.a.push(a);if(b!=="")W.b.push(b);if(m!==null)W.t.push(m);
   });
   [["ta","tb","tt",W]].forEach(([x,y,z,T])=>{$(x).textContent=f(avg(T.a));$(y).textContent=f(avg(T.b));$(z).textContent=f(avg(T.t))});
 }
@@ -192,12 +189,15 @@ function buildMenu(){
   $("menu").innerHTML=D[$("dept").value].m.map(([g,its])=>`<div class="mg">${g}</div>`+its.map(m=>`<label class="opt"><input type="checkbox" value="${esc(m)}"><span>${esc(m)}</span></label>`).join("")).join("");
   updCount();
 }
-function onDept(){
+function onDept(skipRender){
+  const d=$("dept").value,[a,b]=LIM[d];
   buildMenu();saved={};
-  {const d=$("dept").value,[a,b]=LIM[d];$("susHint").textContent=`關於永續目標，今年你有特別努力下列哪幾項？請選 ${a}–${b} 項。`;$("exBox").hidden=!COMMON[d];$("exLbl").textContent=COMMON[d]||""}$("perfBox").hidden=!D[$("dept").value].perf;$("perfEx").hidden=$("dept").value!="hq";
-  $("salesNote").hidden=$("dept").value!="sales";$("share").hidden=$("dept").value!="sales";$("print").hidden=$("dept").value=="sales";
-  $("susTitle").textContent=D[$("dept").value].perf?"3. 永續目標":"2. 永續目標";
-  render();
+  $("susHint").textContent=`關於永續目標，今年你有特別努力下列哪幾項？請選 ${a}–${b} 項。`;
+  $("exBox").hidden=!COMMON[d];$("exLbl").textContent=COMMON[d]||"";
+  $("perfBox").hidden=!D[d].perf;$("perfEx").hidden=d!="hq";
+  $("salesNote").hidden=d!="sales";$("share").hidden=d!="sales";$("copy").hidden=d!="sales";$("print").hidden=d=="sales";
+  $("susTitle").textContent=D[d].perf?"3. 永續目標":"2. 永續目標";
+  if(skipRender!==true)render();
 }
 $("dept").addEventListener("change",onDept);
 ["name","role","year"].forEach(id=>$(id).addEventListener("input",render));
@@ -215,33 +215,45 @@ $("addG").addEventListener("click",()=>{addGoal();render()});
 $("delG").addEventListener("click",()=>{const g=$("goals");if(g.children.length>2){g.lastChild.remove();syncG();render()}});
 const b64=t=>btoa(unescape(encodeURIComponent(t))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 const unb64=t=>decodeURIComponent(escape(atob(t.replace(/-/g,"+").replace(/_/g,"/"))));
-function shareLink(){
+function buildShareText(){
   const st={d:$("dept").value,n:$("name").value,r:$("role").value,y:$("year").value,e:$("ex").value,g:[...document.querySelectorAll(".gi")].map(e=>e.value),p:[...document.querySelectorAll("#menu input")].map((e,i)=>e.checked?i:-1).filter(i=>i>=0),s:[...document.querySelectorAll("#sheet input[data-w=a]")].map(e=>e.value),t:[...document.querySelectorAll("#sheet textarea")].map(e=>e.value)};
-  if(!st.n.trim()){$("msg2").textContent="請先在上方填寫姓名。";return}
-  const text=`${st.n}的${st.y}年績效考核表，請點連結開啟後列印：\n`+location.href.split("#")[0]+"#d="+b64(JSON.stringify(st));
-  if(navigator.share)navigator.share({text}).catch(()=>{});
-  else if(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent))location.href="https://line.me/R/share?text="+encodeURIComponent(text);
-  else if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>$("msg2").textContent="已複製連結，請貼到 LINE 傳給主管。").catch(()=>prompt("請複製：",text));
+  if(!st.n.trim()){$("msg2").textContent="請先在上方填寫姓名。";return null}
+  return `${st.n}的${st.y}年績效考核表，請點連結開啟後列印：\n`+location.href.split("#")[0]+"#d="+b64(JSON.stringify(st));
+}
+function copyLink(){
+  const text=buildShareText();if(!text)return;
+  if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>$("msg2").textContent="已複製連結，請直接貼到 LINE 傳給主管。").catch(()=>prompt("請複製：",text));
   else prompt("請複製：",text);
 }
+function shareLink(){
+  const text=buildShareText();if(!text)return;
+  $("msg2").textContent="正在開啟分享…";
+  if(navigator.share)navigator.share({text}).then(()=>{$("msg2").textContent=""}).catch(()=>{$("msg2").textContent=""});
+  else if(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent))location.href="https://line.me/R/share?text="+encodeURIComponent(text);
+  else copyLink();
+}
 $("share").addEventListener("click",shareLink);
+$("copy").addEventListener("click",copyLink);
 $("print2").addEventListener("click",()=>window.print());
 $("preview").addEventListener("click",()=>{$("sheet").scrollIntoView({behavior:"smooth"})});
 addGoal();addGoal();
-onDept();
 const hm=location.hash.match(/^#d=(.+)$/);
+let loaded=false;
 if(hm){try{
   const st=JSON.parse(unb64(hm[1]));
-  $("dept").value=st.d;onDept();
+  if(!D[st.d])throw new Error("invalid dept");
+  $("dept").value=st.d;onDept(true);
   $("name").value=st.n||"";$("role").value=st.r||"";$("year").value=st.y||"";$("ex").value=st.e||"";
-  while($("goals").children.length<st.g.length)addGoal();
-  document.querySelectorAll(".gi").forEach((e,i)=>e.value=st.g[i]||"");
-  const cb=document.querySelectorAll("#menu input");st.p.forEach(i=>{if(cb[i])cb[i].checked=true});
+  while($("goals").children.length<(st.g||[]).length)addGoal();
+  document.querySelectorAll(".gi").forEach((e,i)=>e.value=(st.g||[])[i]||"");
+  const cb=document.querySelectorAll("#menu input");(st.p||[]).forEach(i=>{if(cb[i])cb[i].checked=true});
   document.body.classList.add("view");$("viewbar").hidden=false;$("sheet").hidden=false;render();
   document.querySelectorAll("#sheet input[data-w=a]").forEach((e,i)=>{e.value=(st.s||[])[i]??""});
   document.querySelectorAll("#sheet textarea").forEach((e,i)=>{e.value=(st.t||[])[i]||"";e.style.height="auto";e.style.height=e.scrollHeight+"px"});
   calc();
+  loaded=true;
 }catch(e){}}
+if(!loaded)onDept();
 </script>
 </body>
 </html>
