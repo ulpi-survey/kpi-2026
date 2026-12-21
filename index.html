@@ -42,10 +42,19 @@ td.av{width:8%;text-align:center}
 .sig{display:flex;justify-content:space-between;margin-top:26px;font-size:15px}
 .sig span{width:46%;border-bottom:1px solid #444;padding-bottom:3px}
 @page{size:A4;margin:10mm}
+@media screen and (max-width:700px){
+.wrap{padding:12px 10px 50px}.sheet{padding:12px;overflow:visible}
+table{min-width:0}colgroup,thead,tfoot,td.s,td.av,td.sc:nth-last-child(2){display:none}
+table,tbody,tr,td{display:block;width:100%}
+tr{border:1px solid var(--line);margin:0 0 10px;padding:8px 10px}
+td{border:0;padding:2px 0}td.g{background:none;text-align:left;color:var(--acc);font-size:14px}td.g br{display:none}
+td.sc{display:flex;align-items:center;gap:8px;margin-top:4px}td.sc::before{content:"自評分數（0–5）："}
+td.sc input{width:90px;border:1px solid #8b9a96;padding:8px;font-size:16px}
+}
 @media print{
 body{background:#fff;font-size:15px}.wrap{max-width:none;padding:0}
 .setup,h1,.lead,.imp,.bar,.note{display:none!important}
-.sheet{border:0;padding:0;overflow:visible}.sheet::before{display:none}
+.sheet{border:0;padding:0;overflow:visible}.sheet::before{display:none}.sheet[hidden]{display:block!important}
 table{min-width:0;width:calc(100% - 2px);font-size:15px;line-height:1.5;table-layout:fixed}th,td{padding:4px 8px}td.sc input{min-width:0;padding:2px}.sheet h2{margin:0 0 8px}.meta{margin-bottom:6px}.box{margin-top:8px}.sig{margin-top:16px;break-before:avoid}.legend{font-size:13.5px}tr,.box,.sig{break-inside:avoid}
 textarea{border:0;border-bottom:1px solid #aaa;border-radius:0;padding:2px 0}
 .box textarea{min-height:42px;resize:none}
@@ -81,12 +90,13 @@ textarea{border:0;border-bottom:1px solid #aaa;border-radius:0;padding:2px 0}
 <div id="exBox" style="margin-bottom:10px"><label class="f"><span id="exLbl"></span><input type="text" id="ex" placeholder="請寫下實例"></label></div><p class="hint" id="susHint"></p>
 <div id="menu"></div>
 
-<div class="note" id="salesNote" hidden>銷售同仁：填完後按「傳給主管（LINE）」，選擇百貨主管傳送即可。主管點開連結就能列印，電話面談時手寫分數。</div>
-<div class="bar"><button id="print">列印／存成 PDF</button><button id="share" hidden>傳給主管（LINE）</button><span id="msg" class="hint" role="status"></span></div>
+<div class="note" id="salesNote" hidden>銷售同仁：填完上方資料後，按「預覽表格並填寫自評」，在表格裡填好自評分數，最後按「確認無誤，傳給主管（LINE）」。主管點開連結就能列印，電話面談時再手寫主管評分。</div>
+<div class="bar"><button id="preview">預覽表格並填寫自評</button><span id="msg" class="hint" role="status"></span></div>
 </div>
 
 <div class="bar viewbar" id="viewbar" hidden><button id="print2">預覽</button></div>
 <div class="sheet" id="sheet"></div>
+<div class="bar" id="actbar" style="margin-top:14px"><button id="print">確認無誤，列印或存成 PDF</button><button id="share" hidden>確認無誤，傳給主管（LINE）</button><span id="msg2" class="hint" role="status"></span></div>
 </div>
 
 <script>
@@ -206,14 +216,17 @@ $("delG").addEventListener("click",()=>{const g=$("goals");if(g.children.length>
 const b64=t=>btoa(unescape(encodeURIComponent(t))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 const unb64=t=>decodeURIComponent(escape(atob(t.replace(/-/g,"+").replace(/_/g,"/"))));
 function shareLink(){
-  const st={d:$("dept").value,n:$("name").value,r:$("role").value,y:$("year").value,e:$("ex").value,g:[...document.querySelectorAll(".gi")].map(e=>e.value),p:[...document.querySelectorAll("#menu input")].map((e,i)=>e.checked?i:-1).filter(i=>i>=0)};
-  const text=`${st.n||"同仁"}的${st.y}年績效考核表，請點連結開啟後列印：\n`+location.href.split("#")[0]+"#d="+b64(JSON.stringify(st));
+  const st={d:$("dept").value,n:$("name").value,r:$("role").value,y:$("year").value,e:$("ex").value,g:[...document.querySelectorAll(".gi")].map(e=>e.value),p:[...document.querySelectorAll("#menu input")].map((e,i)=>e.checked?i:-1).filter(i=>i>=0),s:[...document.querySelectorAll("#sheet input[data-w=a]")].map(e=>e.value),t:[...document.querySelectorAll("#sheet textarea")].map(e=>e.value)};
+  if(!st.n.trim()){$("msg2").textContent="請先在上方填寫姓名。";return}
+  const text=`${st.n}的${st.y}年績效考核表，請點連結開啟後列印：\n`+location.href.split("#")[0]+"#d="+b64(JSON.stringify(st));
   if(navigator.share)navigator.share({text}).catch(()=>{});
-  else if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>$("msg").textContent="已複製連結，請貼到 LINE 傳給主管。").catch(()=>prompt("請複製：",text));
+  else if(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent))location.href="https://line.me/R/share?text="+encodeURIComponent(text);
+  else if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>$("msg2").textContent="已複製連結，請貼到 LINE 傳給主管。").catch(()=>prompt("請複製：",text));
   else prompt("請複製：",text);
 }
 $("share").addEventListener("click",shareLink);
 $("print2").addEventListener("click",()=>window.print());
+$("preview").addEventListener("click",()=>{$("sheet").scrollIntoView({behavior:"smooth"})});
 addGoal();addGoal();
 onDept();
 const hm=location.hash.match(/^#d=(.+)$/);
@@ -224,7 +237,10 @@ if(hm){try{
   while($("goals").children.length<st.g.length)addGoal();
   document.querySelectorAll(".gi").forEach((e,i)=>e.value=st.g[i]||"");
   const cb=document.querySelectorAll("#menu input");st.p.forEach(i=>{if(cb[i])cb[i].checked=true});
-  document.body.classList.add("view");$("viewbar").hidden=false;render();
+  document.body.classList.add("view");$("viewbar").hidden=false;$("sheet").hidden=false;render();
+  document.querySelectorAll("#sheet input[data-w=a]").forEach((e,i)=>{e.value=(st.s||[])[i]??""});
+  document.querySelectorAll("#sheet textarea").forEach((e,i)=>{e.value=(st.t||[])[i]||"";e.style.height="auto";e.style.height=e.scrollHeight+"px"});
+  calc();
 }catch(e){}}
 </script>
 </body>
