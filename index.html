@@ -7,7 +7,7 @@
 <style>
 :root{--bg:#eef2f0;--ink:#1d2a29;--mute:#5d6b69;--line:#c5d0cc;--acc:#0f5c5a;--paper:#fff}
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
 .wrap{max-width:860px;margin:0 auto;padding:20px 14px 60px}
 h1{font-size:22px;margin:8px 0 4px}
 .lead{color:var(--mute);margin:0 0 18px}
@@ -26,10 +26,10 @@ button.alt{background:#fff;color:var(--acc)}
 .bar{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 0}
 .sheet{background:var(--paper);border:1px solid var(--line);padding:22px;overflow-x:auto}
 .sheet::before{content:"預覽";display:inline-block;background:var(--acc);color:#fff;font-size:12px;padding:2px 10px;border-radius:3px;margin-bottom:10px}.sheet h2{text-align:center;font-size:19px;margin:0 0 10px}
-.meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-size:14px}
-.legend{font-size:12px;color:var(--mute);margin-bottom:6px}
-table{border-collapse:collapse;width:100%;font-size:13px;min-width:560px}
-th,td{border:1px solid #8b9a96;padding:5px 7px;vertical-align:middle}
+.meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-size:15px}
+.legend{font-size:13px;color:var(--mute);margin-bottom:6px}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:620px}
+th,td{border:1px solid #8b9a96;padding:6px 8px;vertical-align:middle}
 th{background:#e3efec;font-weight:600}
 td.g{width:12%;font-weight:600;background:#f5f8f7}
 td.s{width:8%;text-align:center}
@@ -37,16 +37,16 @@ td.sc{width:9%;padding:0}
 td.sc input{width:100%;border:0;text-align:center;padding:6px 2px;background:transparent;font:inherit}
 td.av{width:8%;text-align:center}
 .blank{color:#9aa7a4}
-.box{margin-top:10px}.box b{display:block;font-size:13px;margin-bottom:2px}
+.box{margin-top:10px}.box b{display:block;font-size:15px;margin-bottom:2px}
 .box textarea{min-height:64px;resize:vertical}
-.sig{display:flex;justify-content:space-between;margin-top:26px;font-size:14px}
+.sig{display:flex;justify-content:space-between;margin-top:26px;font-size:15px}
 .sig span{width:46%;border-top:1px solid #444;padding-top:4px}
 @page{size:A4;margin:12mm}
 @media print{
-body{background:#fff;font-size:12px}.wrap{max-width:none;padding:0}
-.setup,h1,.lead,.bar,.note{display:none!important}
+body{background:#fff;font-size:14px}.wrap{max-width:none;padding:0}
+.setup,h1,.lead,.imp,.bar,.note{display:none!important}
 .sheet{border:0;padding:0;overflow:visible}.sheet::before{display:none}
-table{min-width:0;font-size:11.5px}tr,.box,.sig{break-inside:avoid}
+table{min-width:0;font-size:13.5px;table-layout:fixed}td.sc input{min-width:0}.legend{font-size:12.5px}tr,.box,.sig{break-inside:avoid}
 textarea{border:0;border-bottom:1px solid #aaa;border-radius:0;padding:2px 0}
 .box textarea{min-height:56px;resize:none}
 }
@@ -155,7 +155,7 @@ function render(){
   $("sheet").innerHTML=`${count()<LIM[$("dept").value][0]?`<div class="note">永續目標目前選了 ${count()} 項，請選 ${LIM[$("dept").value].join("–")} 項。</div>`:""}${t.perf&&gf<2?"<div class=\"note\">個人績效請至少填 2 項。</div>":""}<h2>${t.t}</h2>
   <div class="meta"><span>填表日期：${new Date().toLocaleDateString("zh-TW")}</span><span>年度：${esc($("year").value)}</span><span>被考核者：${esc($("name").value)||"＿＿＿＿"}　職稱：${esc($("role").value)||"＿＿＿＿"}</span></div>
   <div class="legend">${SC}。紙本面談可留白手寫。</div>
-  <table><thead><tr><th>類別</th><th>評分標準</th><th>標準分</th><th>自評</th><th>主管評</th><th>平均</th></tr></thead><tbody>${body}</tbody>
+  <table><colgroup><col style="width:12%"><col><col style="width:9%"><col style="width:9%"><col style="width:9%"><col style="width:9%"></colgroup><thead><tr><th>類別</th><th>評分標準</th><th>標準分</th><th>自評</th><th>主管評</th><th>平均</th></tr></thead><tbody>${body}</tbody>
   <tfoot><tr><td colspan="3" style="text-align:right"><b>總平均</b></td><td class="av" id="ta"></td><td class="av" id="tb"></td><td class="av" id="tt"></td></tr></tr></tfoot></table>
   ${boxes}${sum}<div class="sig"><span>考核者簽名：</span><span>被考核者簽名：</span></div>`;
   document.querySelectorAll("#sheet input[data-k],#sheet textarea").forEach(e=>{const v=saved[(e.dataset.k||e.dataset.t)+(e.dataset.w||"")];if(v!==undefined)e.value=v});
