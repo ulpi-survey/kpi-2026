@@ -20,7 +20,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
 .opt{display:flex;gap:8px;align-items:flex-start;padding:4px 0}
 .opt input{margin-top:5px}
 .hint{font-size:13px;color:var(--mute);margin:4px 0}
-button:disabled{opacity:.4;cursor:default}.view .setup,.view h1,.view .lead{display:none}.viewbar{margin:0 0 12px}.imp{background:#fff4d6;border-left:4px solid #d99a00;padding:10px 12px;margin:0 0 16px;font-size:15px}.imp div+div{margin-top:4px}.mg{font-weight:600;font-size:13px;color:var(--acc);margin:12px 0 2px}details{margin-top:8px;font-size:13px}summary{cursor:pointer;color:var(--acc)}.note{background:#e3efec;border-left:3px solid var(--acc);padding:8px 10px;font-size:13px;margin-top:10px}
+button:disabled{opacity:.4;cursor:default}.view .setup,.view h1,.view .lead{display:none}.viewbar{margin:0 0 12px}.imp{background:#fff4d6;border-left:4px solid #d99a00;padding:10px 12px;margin:0 0 16px;font-size:15px}.imp div+div{margin-top:4px}.nw{white-space:nowrap}.mg{font-weight:600;font-size:13px;color:var(--acc);margin:12px 0 2px}details{margin-top:8px;font-size:13px}summary{cursor:pointer;color:var(--acc)}.note{background:#e3efec;border-left:3px solid var(--acc);padding:8px 10px;font-size:13px;margin-top:10px}
 button{font:inherit;border:1px solid var(--acc);background:var(--acc);color:#fff;padding:8px 14px;border-radius:4px;cursor:pointer}
 button.alt{background:#fff;color:var(--acc)}
 .bar{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 0}
@@ -40,15 +40,15 @@ td.av{width:8%;text-align:center}
 .box{margin-top:10px}.box b{display:block;font-size:15px;margin-bottom:2px}
 .box textarea{min-height:64px;resize:vertical}
 .sig{display:flex;justify-content:space-between;margin-top:26px;font-size:15px}
-.sig span{width:46%;border-top:1px solid #444;padding-top:4px}
-@page{size:A4;margin:12mm}
+.sig span{width:46%;border-bottom:1px solid #444;padding-bottom:3px}
+@page{size:A4;margin:10mm}
 @media print{
-body{background:#fff;font-size:14px}.wrap{max-width:none;padding:0}
+body{background:#fff;font-size:15px}.wrap{max-width:none;padding:0}
 .setup,h1,.lead,.imp,.bar,.note{display:none!important}
 .sheet{border:0;padding:0;overflow:visible}.sheet::before{display:none}
-table{min-width:0;width:calc(100% - 2px);font-size:13.5px;line-height:1.35;table-layout:fixed}th,td{padding:3px 6px}td.sc input{min-width:0;padding:2px}.sheet h2{margin:0 0 6px}.meta{margin-bottom:4px}.box{margin-top:6px}.sig{margin-top:16px}.legend{font-size:12.5px}tr,.box,.sig{break-inside:avoid}
+table{min-width:0;width:calc(100% - 2px);font-size:15px;line-height:1.5;table-layout:fixed}th,td{padding:4px 8px}td.sc input{min-width:0;padding:2px}.sheet h2{margin:0 0 8px}.meta{margin-bottom:6px}.box{margin-top:8px}.sig{margin-top:16px;break-before:avoid}.legend{font-size:13.5px}tr,.box,.sig{break-inside:avoid}
 textarea{border:0;border-bottom:1px solid #aaa;border-radius:0;padding:2px 0}
-.box textarea{min-height:34px;resize:none}
+.box textarea{min-height:42px;resize:none}
 }
 </style>
 </head>
@@ -132,7 +132,7 @@ function brk(t){const a=[...t];if(a.length<=3)return t;const o=[];let i=0;if(a.l
 function rowsFor(items,label,cls=""){
   const mg=false,n=items.length;
   return items.map((it,i)=>{
-    const txt=it?esc(it):'<span class="blank">（尚未填寫）</span>';
+    const txt=it?esc(it).replace("＿＿＿＿＿＿＿＿","<span class=\"nw\">＿＿＿＿＿＿＿＿</span>"):'<span class="blank">（尚未填寫）</span>';
     const cm=COMMON[$("dept").value],k=(cls=="su"&&cm&&it.startsWith(cm))?"su-common":(esc(it)||label+i),rs=mg?` rowspan="${n}"`:"";
     const inp=(w,l)=>`<td class="sc"${rs}><input type="number" min="0" max="5" step="0.5" inputmode="decimal" data-k="${k}" data-w="${w}" aria-label="${l}"></td>`;
     const sc=`<td class="s"${rs}>0-5</td>${inp("a","自評")}${inp("b","主管評")}<td class="av"${rs}></td>`;
