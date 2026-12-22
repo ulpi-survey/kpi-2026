@@ -19,9 +19,10 @@ input[type=text],select,textarea{font:inherit;color:var(--ink);border:1px solid 
 input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 input[readonly],textarea[readonly]{cursor:default}
 input[readonly]:focus,textarea[readonly]:focus{outline:none}
-.opt{display:flex;gap:8px;align-items:flex-start;padding:4px 0}
+.opt{display:flex;gap:8px;align-items:flex-start;padding:5px 0}
 .opt input{margin-top:5px}
 .hint{font-size:13px;color:var(--mute);margin:4px 0}
+.sus-req{color:var(--ink);font-weight:700}
 button:disabled{opacity:.4;cursor:default}
 
 /* 檢視模式隱藏規則 */
@@ -29,7 +30,7 @@ button:disabled{opacity:.4;cursor:default}
 .view .viewbar{display:flex;margin-top:16px;align-items:center}
 
 .viewbar{align-items:center}
-.imp{background:#fff4d6;border-left:4px solid #d99a00;padding:10px 12px;margin:0 0 16px;font-size:15px}.imp div+div{margin-top:4px}.nw{white-space:nowrap}.mg{font-weight:600;font-size:13px;color:var(--acc);margin:12px 0 2px}details{margin-top:8px;font-size:13px}summary{cursor:pointer;color:var(--acc)}.note{background:#e3efec;border-left:3px solid var(--acc);padding:8px 10px;font-size:13px;margin-top:10px}
+.imp{background:#fff4d6;border-left:4px solid #d99a00;padding:10px 12px;margin:0 0 16px;font-size:15px}.imp div+div{margin-top:4px}.nw{white-space:nowrap}details{margin-top:8px;font-size:13px}summary{cursor:pointer;color:var(--acc)}.note{background:#e3efec;border-left:3px solid var(--acc);padding:8px 10px;font-size:13px;margin-top:10px}
 button{font:inherit;border:1px solid var(--acc);background:var(--acc);color:#fff;padding:8px 14px;border-radius:4px;cursor:pointer}
 button.alt{background:#fff;color:var(--acc)}
 button.btn-err{background:var(--err);border-color:var(--err);color:#fff;font-weight:700}
@@ -161,7 +162,7 @@ textarea::placeholder,input::placeholder{color:transparent!important}
 <div class="wrap">
 <h1>績效考核表產生器</h1>
 <p class="lead">選部門、填目標，下面會排出一張專屬的考核表。內容只留在這個瀏覽器，不會上傳或儲存。</p>
-<div class="imp"><div><b>辦公室同仁：</b>請填完後點選「複製連結傳給主管」，貼到 LINE 傳給 Chris 約時間面談。</div><div><b>百貨同仁：</b>請填完後點選「傳給主管」，傳給 Lulu 約時間電訪討論。</div></div>
+<div class="imp"><div><b>辦公室同仁：</b>請填完後點選「複製連結傳給主管」，貼到 LINE 傳給 Chris 約時間面談（1/15前）。</div><div><b>百貨同仁：</b>請於 12/31 前填完後點選「傳給主管」，傳給 Lulu 後，會再約時間電訪討論。</div></div>
 
 <div class="setup">
 <h2>1. 基本資料</h2>
@@ -324,7 +325,7 @@ function calc(){
 const count=()=>document.querySelectorAll("#menu input:checked").length;
 function updCount(){const n=count(),[a,b]=LIM[$("dept").value];$("msg").textContent=`永續目標已選 ${n} 項（需 ${a}–${b} 項）`+(n<a?`，還差 ${a-n} 項`:"")}
 function buildMenu(){
-  $("menu").innerHTML=D[$("dept").value].m.map(([g,its])=>`<div class="mg">${g}</div>`+its.map(m=>`<label class="opt"><input type="checkbox" value="${esc(m)}"><span>${esc(m)}</span></label>`).join("")).join("");
+  $("menu").innerHTML=D[$("dept").value].m.reduce((arr,[,its])=>arr.concat(its),[]).map(m=>`<label class="opt"><input type="checkbox" value="${esc(m)}"><span>${esc(m)}</span></label>`).join("");
   updCount();
 }
 
@@ -427,14 +428,14 @@ function onDept(skipRender){
   document.body.classList.toggle("dept-sales",d==="sales");
   clearValidationUI();
   buildMenu();saved={};
-  $("susHint").textContent=`關於永續目標，今年你有特別努力下列哪幾項？請選 ${a}–${b} 項。`;
+  $("susHint").innerHTML=`關於永續目標，今年你有特別努力下列哪幾項？<b class="sus-req">請於下列選單中選擇 ${a}-${b} 項。</b>`;
   $("exBox").hidden=!COMMON[d];$("exLbl").textContent=COMMON[d]||"";
   $("perfBox").hidden=!D[d].perf;$("perfEx").hidden=d!="hq";
   $("copy").hidden=d!=="sales";
   $("share").textContent=shareBtnLabel();
   const noteMap={
     hq:"辦公室同仁：填完上方資料後，按「預覽表格並填寫自評」，在表格裡填好自評分數與下方問答，最後按「確認無誤，複製連結傳給主管（LINE）」，再貼到 LINE 傳給 Chris。主管點開連結後即可在電腦上填寫評分與總評，並於面談時列印使用。",
-    sales:"百貨同仁：填完上方資料後，按「預覽表格並填寫自評」，在表格裡填好自評分數與下方問答，最後按「確認無誤，傳給主管（LINE）」傳給 Lulu。主管點開連結後即可在電腦上填寫評分與總評，並直接列印。",
+    sales:"百貨同仁：填完上方資料後，按「預覽表格並填寫自評」，在表格裡填好自評分數與下方問答，最後按「確認無誤，傳給主管（LINE）」傳給 Lulu 後，會再約時間電訪討論。主管點開連結後即可在電腦上填寫評分與總評，並直接列印。",
     intern:"實習生：填完上方資料後，按「預覽表格並填寫自評」，在表格裡填好自評分數與下方問答，最後按「確認無誤，複製連結傳給主管（LINE）」，再貼到 LINE 傳給主管。主管點開連結後即可在電腦上填寫評分與總評，或直接列印。"
   };
   $("submitNote").textContent=noteMap[d];
@@ -450,7 +451,7 @@ $("menu").addEventListener("change",e=>{
 $("ex").addEventListener("input",render);
 $("sheet").addEventListener("input",e=>{
   if(e.target.matches("input")){calc();if(triedSubmit&&!document.body.classList.contains("view"))updateValidationUI(false)}
-  else if(e.target.matches("textarea")){e.target.style.height="auto";e.target.style.height=e.scrollHeight+"px";syncTp(e.target)}
+  else if(e.target.matches("textarea")){e.target.style.height="auto";e.target.style.height=e.target.scrollHeight+"px";syncTp(e.target)}
 });
 function syncG(){const n=$("goals").children.length;$("addG").disabled=n>=4;$("delG").disabled=n<=2}
 function addGoal(){const g=$("goals");if(g.children.length>=4)return;const i=document.createElement("input");i.type="text";i.className="gi";i.placeholder="目標 "+(g.children.length+1);i.style.marginTop="6px";g.appendChild(i);syncG()}
