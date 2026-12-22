@@ -121,7 +121,7 @@ textarea::placeholder,input::placeholder{color:transparent!important}
 <div class="wrap">
 <h1>績效考核表產生器</h1>
 <p class="lead">選部門、填目標，下面會排出一張專屬的考核表。內容只留在這個瀏覽器，不會上傳或儲存。</p>
-<div class="imp"><div><b>辦公室同仁：</b>請填完後點選「傳給主管」，傳給 Chris 約時間面談。</div><div><b>百貨同仁：</b>請填完後點選「傳給主管」，傳給 LULU 約時間電訪討論。</div></div>
+<div class="imp"><div><b>辦公室同仁：</b>請填完後點選「複製連結傳給主管」，貼到 LINE 傳給 Chris 約時間面談。</div><div><b>百貨同仁：</b>請填完後點選「傳給主管」，傳給 Lulu 約時間電訪討論。</div></div>
 
 <div class="setup">
 <h2>1. 基本資料</h2>
@@ -154,7 +154,7 @@ textarea::placeholder,input::placeholder{color:transparent!important}
 
 <!-- 按鈕區：員工端送出列、主管端檢視列 -->
 <div class="bar viewbar" id="viewbar" hidden><button id="print2">列印或存成 PDF</button><span class="hint" id="viewHint"></span></div>
-<div class="bar" id="actbar" style="margin-top:14px"><button id="share">確認無誤，傳給主管（LINE）</button><button id="copy" class="alt">直接複製連結</button><span id="msg2" class="hint" role="status"></span></div>
+<div class="bar" id="actbar" style="margin-top:14px"><button id="share">確認無誤，複製連結傳給主管（LINE）</button><button id="copy" class="alt" hidden>直接複製連結</button><span id="msg2" class="hint" role="status"></span></div>
 </div>
 
 <script>
@@ -194,6 +194,7 @@ m:[["環境",["減少交通往返（優先使用大眾運輸，或能線上處�
 };
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const shareBtnLabel=()=>($("dept").value==="sales"?"確認無誤，傳給主管（LINE）":"確認無誤，複製連結傳給主管（LINE）");
 let saved={};
 let triedSubmit=false;
 
@@ -318,7 +319,7 @@ function clearValidationUI(){
   document.querySelectorAll('#sheet input[data-w="a"]').forEach(i=>{i.classList.remove("sc-err");i.removeAttribute("placeholder")});
   if($("errSheet")){$("errSheet").hidden=true;$("errSheet").textContent=""}
   $("share").classList.remove("btn-err");
-  $("share").textContent="確認無誤，傳給主管（LINE）";
+  $("share").textContent=shareBtnLabel();
   $("msg2").classList.remove("err","ok");
   $("msg2").textContent="";
 }
@@ -352,7 +353,7 @@ function updateValidationUI(doScroll){
   if(!missing.length){
     document.body.classList.remove("tried");
     $("share").classList.remove("btn-err");
-    $("share").textContent="確認無誤，傳給主管（LINE）";
+    $("share").textContent=shareBtnLabel();
     $("msg2").classList.remove("err");
     $("msg2").classList.add("ok");
     $("msg2").textContent="已全部填寫完成，可以送出了！";
@@ -383,10 +384,12 @@ function onDept(skipRender){
   $("susHint").textContent=`關於永續目標，今年你有特別努力下列哪幾項？請選 ${a}–${b} 項。`;
   $("exBox").hidden=!COMMON[d];$("exLbl").textContent=COMMON[d]||"";
   $("perfBox").hidden=!D[d].perf;$("perfEx").hidden=d!="hq";
+  $("copy").hidden=d!=="sales";
+  $("share").textContent=shareBtnLabel();
   const noteMap={
-    hq:"辦公室同仁：填完上方資料後，按「預覽表格並填寫自評」，在表格裡填好自評分數與下方問答，最後按「確認無誤，傳給主管（LINE）」傳給 Chris。主管點開連結後即可在電腦上填寫評分與總評，並於面談時列印使用。",
-    sales:"百貨同仁：填完上方資料後，按「預覽表格並填寫自評」，在表格裡填好自評分數與下方問答，最後按「確認無誤，傳給主管（LINE）」傳給 LULU。主管點開連結後即可在電腦上填寫評分與總評，並直接列印。",
-    intern:"實習生：填完上方資料後，按「預覽表格並填寫自評」，在表格裡填好自評分數與下方問答，最後按「確認無誤，傳給主管（LINE）」傳給主管。主管點開連結後即可在電腦上填寫評分與總評，或直接列印。"
+    hq:"辦公室同仁：填完上方資料後，按「預覽表格並填寫自評」，在表格裡填好自評分數與下方問答，最後按「確認無誤，複製連結傳給主管（LINE）」，再貼到 LINE 傳給 Chris。主管點開連結後即可在電腦上填寫評分與總評，並於面談時列印使用。",
+    sales:"百貨同仁：填完上方資料後，按「預覽表格並填寫自評」，在表格裡填好自評分數與下方問答，最後按「確認無誤，傳給主管（LINE）」傳給 Lulu。主管點開連結後即可在電腦上填寫評分與總評，並直接列印。",
+    intern:"實習生：填完上方資料後，按「預覽表格並填寫自評」，在表格裡填好自評分數與下方問答，最後按「確認無誤，複製連結傳給主管（LINE）」，再貼到 LINE 傳給主管。主管點開連結後即可在電腦上填寫評分與總評，或直接列印。"
   };
   $("submitNote").textContent=noteMap[d];
   $("susTitle").textContent=D[d].perf?"3. 永續目標":"2. 永續目標";
@@ -415,10 +418,11 @@ function buildShareText(){
   return `${st.n}的${st.y}年績效考核表，請點連結開啟後填寫主管評分並存檔／列印：\n`+location.href.split("#")[0]+"#d="+b64(JSON.stringify(st));
 }
 function performCopy(text){
+  const mgr={hq:"Chris",sales:"Lulu",intern:"主管"}[$("dept").value]||"主管";
   const ok=()=>{
     $("msg2").classList.remove("err");
     $("msg2").classList.add("ok");
-    $("msg2").textContent="已複製連結，請直接貼到 LINE 傳給主管。";
+    $("msg2").textContent=`已複製連結，請打開 LINE 貼上並傳給 ${mgr}。`;
   };
   if(navigator.clipboard)navigator.clipboard.writeText(text).then(ok).catch(()=>prompt("請複製：",text));
   else prompt("請複製：",text);
@@ -430,6 +434,10 @@ function copyLink(){
 function shareLink(){
   if(!checkBeforeSubmit())return;
   const text=buildShareText();
+  if($("dept").value!=="sales"){
+    performCopy(text);
+    return;
+  }
   $("msg2").classList.remove("err","ok");
   $("msg2").textContent="正在開啟分享…";
   if(navigator.share)navigator.share({text}).then(()=>{$("msg2").textContent=""}).catch(()=>{$("msg2").textContent=""});
