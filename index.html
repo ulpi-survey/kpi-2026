@@ -22,7 +22,14 @@ input[readonly]:focus,textarea[readonly]:focus{outline:none}
 .opt{display:flex;gap:8px;align-items:flex-start;padding:4px 0}
 .opt input{margin-top:5px}
 .hint{font-size:13px;color:var(--mute);margin:4px 0}
-button:disabled{opacity:.4;cursor:default}.view .setup,.view h1,.view .lead,.view .imp,.view .sheet::before,.view #actbar{display:none}.viewbar{margin:0 0 12px;align-items:center}.imp{background:#fff4d6;border-left:4px solid #d99a00;padding:10px 12px;margin:0 0 16px;font-size:15px}.imp div+div{margin-top:4px}.nw{white-space:nowrap}.mg{font-weight:600;font-size:13px;color:var(--acc);margin:12px 0 2px}details{margin-top:8px;font-size:13px}summary{cursor:pointer;color:var(--acc)}.note{background:#e3efec;border-left:3px solid var(--acc);padding:8px 10px;font-size:13px;margin-top:10px}
+button:disabled{opacity:.4;cursor:default}
+
+/* 檢視模式隱藏規則 */
+.view .setup, .view h1, .view .lead, .view .imp, .view .sheet::before, .view #actbar, .view .note {display:none!important}
+.view .viewbar{display:flex;margin-top:16px;align-items:center}
+
+.viewbar{align-items:center}
+.imp{background:#fff4d6;border-left:4px solid #d99a00;padding:10px 12px;margin:0 0 16px;font-size:15px}.imp div+div{margin-top:4px}.nw{white-space:nowrap}.mg{font-weight:600;font-size:13px;color:var(--acc);margin:12px 0 2px}details{margin-top:8px;font-size:13px}summary{cursor:pointer;color:var(--acc)}.note{background:#e3efec;border-left:3px solid var(--acc);padding:8px 10px;font-size:13px;margin-top:10px}
 button{font:inherit;border:1px solid var(--acc);background:var(--acc);color:#fff;padding:8px 14px;border-radius:4px;cursor:pointer}
 button.alt{background:#fff;color:var(--acc)}
 button.btn-err{background:var(--err);border-color:var(--err);color:#fff;font-weight:700}
@@ -100,7 +107,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 }
 @media print{
 body{background:#fff;font-size:15px}.wrap{max-width:none;padding:0}
-.setup,h1,.lead,.imp,.bar,.note,.ferr,.ferr-box{display:none!important}
+.setup,h1,.lead,.imp,.bar,.note,.ferr,.ferr-box, .viewbar{display:none!important}
 .sheet{border:0;padding:0;overflow:visible}.tw{overflow:visible}.sheet::before{display:none}.sheet[hidden]{display:block!important}
 table{min-width:0;width:calc(100% - 2px);font-size:15px;line-height:1.5;table-layout:fixed}th,td{padding:4px 8px}td.sc.ro,td.sc input.mgr,td.sc.td-err{background:#fff!important;box-shadow:none!important}td.sc input{min-width:0;padding:2px;background:transparent}.sheet h2{margin:0 0 8px}.meta{margin-bottom:6px}.box{margin-top:8px}.sig{margin-top:16px;break-before:avoid}.sig-hint{display:none!important}.legend{font-size:13.5px}tr,.box,.sig{break-inside:avoid}
 textarea{border:0;border-bottom:1px solid #aaa;border-radius:0;padding:2px 0;background:transparent}
@@ -146,8 +153,10 @@ textarea::placeholder,input::placeholder{color:transparent!important}
 <div class="bar"><button id="preview">預覽表格並填寫自評</button><span id="msg" class="hint" role="status"></span></div>
 </div>
 
-<div class="bar viewbar" id="viewbar" hidden><button id="print2">列印或存成 PDF</button><span class="hint" id="viewHint"></span></div>
 <div class="sheet" id="sheet"></div>
+
+<!-- 按鈕區：員工端送出列、主管端檢視列 -->
+<div class="bar viewbar" id="viewbar" hidden><button id="print2">列印或存成 PDF</button><span class="hint" id="viewHint"></span></div>
 <div class="bar" id="actbar" style="margin-top:14px"><button id="share">確認無誤，傳給主管（LINE）</button><button id="copy" class="alt">直接複製連結</button><span id="msg2" class="hint" role="status"></span></div>
 </div>
 
@@ -233,7 +242,11 @@ function render(){
   const empSig=d==="sales"
     ?(sigName?`被考核者簽名：${sigName}`:`被考核者簽名：<span class="blank sig-hint">（帶入姓名）</span>`)
     :"被考核者簽名：";
-  $("sheet").innerHTML=`${count()<LIM[d][0]?`<div class="note">永續目標目前選了 ${count()} 項，請選 ${LIM[d].join("–")} 項。</div>`:""}${t.perf&&gf<2?"<div class=\"note\">個人績效請至少填 2 項。</div>":""}<h2>${t.t}</h2>
+  
+  // 檢視模式下不產生上方任何未完成提示
+  const warnNotes = isView ? "" : `${count()<LIM[d][0]?`<div class="note">永續目標目前選了 ${count()} 項，請選 ${LIM[d].join("–")} 項。</div>`:""}${t.perf&&gf<2?"<div class=\"note\">個人績效請至少填 2 項。</div>":""}`;
+
+  $("sheet").innerHTML=`${warnNotes}<h2>${t.t}</h2>
   <div class="meta"><span>填表日期：${new Date().toLocaleDateString("zh-TW")}</span><span>年度：${esc($("year").value)}</span><span>被考核者：${esc($("name").value)||"＿＿＿＿"} 職稱：${esc($("role").value)||"＿＿＿＿"}</span></div>
   <div class="legend">${SC}。${legNote}</div>
   <div class="ferr-box" id="errSheet" hidden></div>
