@@ -52,6 +52,7 @@ td.av{width:8%;text-align:center}
 .blank{color:#9aa7a4}
 .box{margin-top:10px}.box b{display:block;font-size:15px;margin-bottom:2px}
 .box textarea{min-height:64px;resize:vertical}
+.tp{display:none}
 .chk{display:flex;flex-wrap:wrap;gap:6px 14px;margin:4px 0 6px;font-size:14px}
 .chk label{display:inline-flex;align-items:center;gap:4px;cursor:pointer}
 .chk input{margin:0}
@@ -73,7 +74,7 @@ body.tried .sheet .note{display:none}
 #msg2.err{flex-basis:100%;width:100%;color:var(--err);font-size:17px;font-weight:700;line-height:1.55;background:var(--errbg);border-left:4px solid var(--err);padding:10px 12px;border-radius:4px;margin:2px 0 0}
 #msg2.ok{flex-basis:100%;width:100%;color:var(--acc);font-size:15px;font-weight:600;margin:2px 0 0}
 
-@page{size:A4;margin:10mm}
+@page{size:A4;margin:8mm}
 @media screen and (max-width:700px){
 .wrap{padding:10px 0 50px}
 h1,.lead,.bar{padding-left:12px;padding-right:12px}
@@ -103,14 +104,35 @@ input[type=number]{-moz-appearance:textfield}
 input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 }
 @media print{
-body{background:#fff;font-size:15px}.wrap{max-width:none;padding:0}
-.setup,h1,.lead,.imp,.bar,.note,.ferr,.ferr-box, .viewbar{display:none!important}
+body{background:#fff;font-size:12px;line-height:1.35}.wrap{max-width:none;padding:0}
+.setup,h1,.lead,.imp,.bar,.note,.ferr,.ferr-box,.viewbar{display:none!important}
 .sheet{border:0;padding:0;overflow:visible}.tw{overflow:visible}.sheet::before{display:none}.sheet[hidden]{display:block!important}
-table{min-width:0;width:calc(100% - 2px);font-size:15px;line-height:1.5;table-layout:fixed}th,td{padding:4px 8px}td.sc.ro,td.sc input.mgr,td.sc.td-err{background:#fff!important;box-shadow:none!important}td.sc input{min-width:0;padding:2px;background:transparent}.sheet h2{margin:0 0 8px}.meta{margin-bottom:6px}.box{margin-top:8px}.sig{margin-top:16px;break-before:avoid}.legend{font-size:13.5px}tr,.box,.sig{break-inside:avoid}
-textarea{border:0;border-bottom:1px solid #aaa;border-radius:0;padding:2px 0;background:transparent}
-.box textarea{min-height:42px;resize:none}
-.hw{border:1px solid #8b9a96;border-radius:0;background:#fff;min-height:70px;padding:4px}
+.sheet h2{font-size:16px;margin:0 0 4px;line-height:1.25}
+.meta{margin-bottom:4px;font-size:12px}
+.legend{font-size:10.5px;margin-bottom:4px;line-height:1.3}
+table{min-width:0;width:calc(100% - 2px);font-size:12px;line-height:1.3;table-layout:fixed}
+colgroup col:nth-child(1){width:4.2em!important}
+colgroup col:nth-child(2){width:auto!important}
+colgroup col:nth-child(3){width:6.5%!important}
+colgroup col:nth-child(4){width:6.5%!important}
+colgroup col:nth-child(5){width:7.5%!important}
+colgroup col:nth-child(6){width:6.5%!important}
+th,td{padding:2.5px 5px}
+th{padding:3px 4px;font-size:11.5px;white-space:nowrap}
+td.g{padding:2.5px 3px}
+td.sc{padding:0}
+td.sc.ro,td.sc input.mgr,td.sc.td-err{background:#fff!important;box-shadow:none!important}
+td.sc input{min-width:0;padding:2px 0;background:transparent;font-size:12px}
+.box{margin-top:8px}
+.box b{font-size:12px;margin-bottom:2px}
+.box textarea{display:none!important}
+.tp{display:block;white-space:pre-wrap;word-break:break-word;border-bottom:1px solid #aaa;padding:2px 0;font-size:12px;line-height:1.35;min-height:36px}
+.chk{gap:2px 12px;margin:2px 0 4px;font-size:11.5px}
+.chk input{vertical-align:middle}
+.hw{border:1px solid #8b9a96;border-radius:0;background:#fff;min-height:36px;padding:4px}
 .hw::before{display:none}
+.sig{margin-top:12px;font-size:12px;break-before:avoid}
+tr,.box,.sig{break-inside:avoid}
 input[type=number]{-moz-appearance:textfield}
 input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 textarea::placeholder,input::placeholder{color:transparent!important}
@@ -195,6 +217,7 @@ m:[["環境",["減少交通往返（優先使用大眾運輸，或能線上處�
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const shareBtnLabel=()=>($("dept").value==="sales"?"確認無誤，傳給主管（LINE）":"確認無誤，複製連結傳給主管（LINE）");
+const syncTp=el=>{if(el&&el.nextElementSibling&&el.nextElementSibling.classList.contains("tp"))el.nextElementSibling.textContent=el.value};
 let saved={};
 let triedSubmit=false;
 
@@ -224,14 +247,14 @@ function render(){
   let body=t.g.map(([n,its])=>rowsFor(its,n)).join("");
   let gf=2;if(t.perf){const gs=[...document.querySelectorAll(".gi")].map(e=>e.value.trim());gf=gs.filter(Boolean).length;body+=rowsFor(gs,"個人績效")}
   body+=rowsFor(sustItems(),"永續目標","su");
-  const boxes=t.q.map(q=>`<div class="box"><b>${esc(q)}</b><textarea data-t="${esc(q)}"${isView?" readonly":""}></textarea></div>`).join("");
+  const boxes=t.q.map(q=>`<div class="box"><b>${esc(q)}</b><textarea data-t="${esc(q)}"${isView?" readonly":""}></textarea><div class="tp"></div></div>`).join("");
   const internOpts=["表現傑出，強烈建議再次合作","表現良好，值得推薦","表現尚可，符合基本要求","表現不符預期，需加強特定領域"];
   const sum=d=="intern"
     ?(isView
-      ?`<div class="box"><b>主管總評（可勾選）</b><div class="chk">${internOpts.map((o,i)=>`<label><input type="radio" name="ir" value="${i}">${o}</label>`).join("")}</div><textarea data-t="主管簡述" placeholder="請在此輸入主管簡述…"></textarea></div>`
+      ?`<div class="box"><b>主管總評（可勾選）</b><div class="chk">${internOpts.map((o,i)=>`<label><input type="radio" name="ir" value="${i}">${o}</label>`).join("")}</div><textarea data-t="主管簡述" placeholder="請在此輸入主管簡述…"></textarea><div class="tp"></div></div>`
       :`<div class="box"><b>主管總評（可勾選）</b><div>${internOpts.map(o=>`□ ${o}`).join(" ")}</div><div class="hw" data-hint="主管簡述（送出後由主管填寫）"></div></div>`)
     :(isView
-      ?`<div class="box"><b>主管總評：年度表現是否達到、超出或低於預期？</b><textarea data-t="主管總評" placeholder="請在此輸入主管總評…"></textarea></div>`
+      ?`<div class="box"><b>主管總評：年度表現是否達到、超出或低於預期？</b><textarea data-t="主管總評" placeholder="請在此輸入主管總評…"></textarea><div class="tp"></div></div>`
       :`<div class="box"><b>主管總評：年度表現是否達到、超出或低於預期？</b><div class="hw" data-hint="主管填寫區（送出後由主管填寫）"></div></div>`);
   const legNote=isView
     ?"主管可直接在「主管評」與下方「主管總評」填寫，完成後列印或存成 PDF。"
@@ -248,7 +271,11 @@ function render(){
   <div class="tw"><table><colgroup><col style="width:8%;width:calc(3.4em + 16px)"><col><col style="width:8%"><col style="width:8%"><col style="width:9%"><col style="width:8%"></colgroup><thead><tr><th>類別</th><th>評分標準</th><th>標準分</th><th>自評</th><th>主管評</th><th>平均</th></tr></thead><tbody>${body}</tbody>
   <tfoot><tr><td colspan="3" style="text-align:right"><b>總平均</b></td><td class="av" id="ta"></td><td class="av" id="tb"></td><td class="av" id="tt"></td></tr></tfoot></table></div>
   ${boxes}${sum}<div class="sig">考核者：${mgrName}</div>`;
-  document.querySelectorAll("#sheet input[data-k],#sheet textarea[data-t]").forEach(e=>{const v=saved[(e.dataset.k||e.dataset.t)+(e.dataset.w||"")];if(v!==undefined)e.value=v});
+  document.querySelectorAll("#sheet input[data-k],#sheet textarea[data-t]").forEach(e=>{
+    const v=saved[(e.dataset.k||e.dataset.t)+(e.dataset.w||"")];
+    if(v!==undefined)e.value=v;
+    if(e.tagName==="TEXTAREA")syncTp(e);
+  });
   document.querySelectorAll("#sheet textarea").forEach(g=>{g.style.height="auto";g.style.height=g.scrollHeight+"px"});
   calc();
   if(triedSubmit&&!isView)updateValidationUI(false);
@@ -404,7 +431,7 @@ $("menu").addEventListener("change",e=>{
 $("ex").addEventListener("input",render);
 $("sheet").addEventListener("input",e=>{
   if(e.target.matches("input")){calc();if(triedSubmit&&!document.body.classList.contains("view"))updateValidationUI(false)}
-  else if(e.target.matches("textarea")){e.target.style.height="auto";e.target.style.height=e.scrollHeight+"px"}
+  else if(e.target.matches("textarea")){e.target.style.height="auto";e.target.style.height=e.target.scrollHeight+"px";syncTp(e.target)}
 });
 function syncG(){const n=$("goals").children.length;$("addG").disabled=n>=4;$("delG").disabled=n<=2}
 function addGoal(){const g=$("goals");if(g.children.length>=4)return;const i=document.createElement("input");i.type="text";i.className="gi";i.placeholder="目標 "+(g.children.length+1);i.style.marginTop="6px";g.appendChild(i);syncG()}
@@ -465,7 +492,7 @@ if(hm){try{
   $("viewHint").textContent="檢視與評分模式：可直接填寫「主管評」與「主管總評」（系統會自動計算平均），完成後點選列印或存成 PDF";
   render();
   document.querySelectorAll('#sheet input[data-w="a"]').forEach((e,i)=>{e.value=(st.s||[])[i]??""});
-  document.querySelectorAll("#sheet textarea").forEach((e,i)=>{e.value=(st.t||[])[i]||"";e.style.height="auto";e.style.height=e.scrollHeight+"px"});
+  document.querySelectorAll("#sheet textarea").forEach((e,i)=>{e.value=(st.t||[])[i]||"";e.style.height="auto";e.style.height=e.scrollHeight+"px";syncTp(e)});
   calc();
   loaded=true;
 }catch(e){}}
